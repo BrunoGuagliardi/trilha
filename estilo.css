@@ -1,0 +1,120 @@
+:root {
+  --fundo: #f6f1e7;
+  --papel: #fffdf8;
+  --tinta: #1f2430;
+  --suave: #5d6472;
+  --linha: #ddd3c2;
+  --acento: #b3471d;
+  --acento-2: #24577a;
+  --certo: #2d6a3e;
+  --aviso: #8a5a00;
+  --raio: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #15171c;
+    --papel: #1e2128;
+    --tinta: #e9e5dc;
+    --suave: #a3a8b3;
+    --linha: #343844;
+    --acento: #f08a5d;
+    --acento-2: #7fb5d9;
+    --certo: #7cc68f;
+    --aviso: #e0b050;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0 auto;
+  max-width: 660px;
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 18px/1.55 Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px;
+}
+header#topo {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding: 14px 2px 6px;
+  font-family: system-ui, sans-serif;
+}
+#titulo-nivel { font-weight: 700; font-size: 15px; letter-spacing: .02em; }
+#esforco { font-size: 13px; color: var(--suave); text-align: right; }
+nav#abas {
+  display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 10px;
+  font-family: system-ui, sans-serif; scrollbar-width: none;
+}
+nav#abas button {
+  flex: none; border: 1px solid var(--linha); background: transparent; color: var(--suave);
+  border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer;
+}
+nav#abas button[aria-current="true"] { background: var(--tinta); color: var(--fundo); border-color: var(--tinta); }
+nav#abas button:disabled { opacity: .4; cursor: default; }
+main#tela {
+  flex: 1;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 20px 18px 22px;
+  outline: none;
+}
+main h1 { font-size: 24px; line-height: 1.25; margin: 0 0 12px; }
+main h2 { font-size: 20px; margin: 0 0 10px; }
+main p { margin: 0 0 12px; }
+.rotulo { font: 600 12px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--acento); margin-bottom: 10px; }
+.caderno { font: 14px/1.4 system-ui, sans-serif; color: var(--suave); border-left: 3px solid var(--acento-2); padding: 4px 10px; margin: 0 0 14px; }
+.conta { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; white-space: nowrap; }
+.bloco-conta { display: block; text-align: center; margin: 10px 0 14px; font-size: 19px; font-family: "Cambria Math", "STIX Two Math", Georgia, serif; }
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 15px; }
+pre { background: var(--fundo); border-radius: 10px; padding: 10px 12px; overflow-x: auto; }
+table { border-collapse: collapse; margin: 6px auto 14px; font-size: 16px; }
+td, th { border: 1px solid var(--linha); padding: 4px 8px; text-align: right; }
+th { font-weight: 600; text-align: center; }
+button, input { font: inherit; }
+.botao, form button, .campos button {
+  border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px;
+  background: var(--acento); color: #fff; font: 600 16px system-ui, sans-serif; cursor: pointer;
+}
+.botao.secundario { background: transparent; color: var(--tinta); border: 1px solid var(--linha); }
+.botao:disabled { opacity: .5; cursor: default; }
+input[type=text], input:not([type]) , input[type=search] {
+  border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+  background: var(--fundo); color: var(--tinta); width: 100%; font-size: 17px;
+}
+.campos { display: grid; gap: 10px; margin: 12px 0; }
+.campo label { display: block; font: 14px system-ui, sans-serif; color: var(--suave); margin-bottom: 4px; }
+.linha { display: flex; gap: 8px; }
+.linha input { flex: 1; }
+.prever { border: 1px dashed var(--linha); border-radius: 12px; padding: 12px 14px; margin: 14px 0 4px; }
+.prever summary { cursor: pointer; font: 600 15px system-ui, sans-serif; color: var(--acento-2); }
+.prever summary + * { margin-top: 10px; }
+.retorno { font: 15px/1.45 system-ui, sans-serif; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.retorno.certo { background: color-mix(in srgb, var(--certo) 14%, transparent); }
+.retorno.ainda { background: color-mix(in srgb, var(--aviso) 14%, transparent); }
+.gabarito { border-top: 1px solid var(--linha); margin-top: 16px; padding-top: 14px; }
+.gabarito h3, .dicas h3 { font: 600 13px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .07em; color: var(--suave); margin: 14px 0 8px; }
+.erro-comum { border-left: 3px solid var(--aviso); padding: 2px 10px; margin: 8px 0; }
+.dicas { margin-top: 8px; }
+.dica { font: 15px/1.45 system-ui, sans-serif; background: var(--fundo); padding: 8px 12px; border-radius: 10px; margin: 6px 0; }
+.jogo { text-align: center; border: 1px solid var(--linha); border-radius: 12px; padding: 14px; margin: 14px 0; font-family: system-ui, sans-serif; }
+.jogo .pergunta { font-size: 19px; margin: 8px 0 12px; }
+.jogo .linha { justify-content: center; flex-wrap: wrap; }
+.contador { font-size: 14px; color: var(--suave); }
+.caixinha { border: 2px solid var(--acento); border-radius: var(--raio); padding: 16px; margin-top: 12px; }
+.evidencia { font: 14px/1.45 system-ui, sans-serif; background: var(--fundo); border-radius: 10px; padding: 8px 12px; margin: 10px 0; }
+.prompt-pronto { white-space: pre-wrap; font: 15px/1.45 ui-monospace, Menlo, Consolas, monospace; background: var(--fundo); padding: 10px 12px; border-radius: 10px; }
+nav#passos { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; }
+nav#passos .botao { flex: 1; }
+footer#rodape { padding: 6px 2px 24px; font: 14px system-ui, sans-serif; color: var(--suave); }
+footer summary { cursor: pointer; }
+footer form { margin-top: 8px; }
+footer label { display: block; margin-bottom: 6px; }
+#anteriores button { background: none; border: 0; color: var(--acento-2); text-decoration: underline; cursor: pointer; padding: 4px 0; font: inherit; }
+.carregando { color: var(--suave); }
+a { color: var(--acento-2); }
+.rolar { overflow-x: auto; }
+ol { padding-left: 22px; }
+ol li { margin: 6px 0; }

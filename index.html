@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trilha</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header id="topo">
+  <div id="titulo-nivel">Trilha</div>
+  <div id="esforco" aria-live="polite"></div>
+</header>
+<nav id="abas" aria-label="Partes do nível"></nav>
+<main id="tela" tabindex="-1"><p class="carregando">Abrindo…</p></main>
+<nav id="passos"></nav>
+<footer id="rodape">
+  <details>
+    <summary>Tenho uma chave</summary>
+    <form id="form-chave">
+      <label for="campo-chave">Digite a chave de um nível que você já abriu (em outro aparelho, por exemplo).</label>
+      <div class="linha"><input id="campo-chave" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Abrir</button></div>
+      <p id="msg-chave" aria-live="polite"></p>
+    </form>
+    <div id="anteriores"></div>
+  </details>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

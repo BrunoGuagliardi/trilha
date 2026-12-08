@@ -82,23 +82,9 @@
     } catch { return { erro: 'chave' }; }
   }
 
-  // ---------- montagem das telas ----------
+  // ---------- montagem da página (uma página só, rolando) ----------
   let nivel = null;
-  let telas = [];
-
-  function montarTelas() {
-    telas = [];
-    if (nivel.tipo === 'aguardando') {
-      telas.push({ secao: 'Aguardando', render: renderAguardando });
-      return;
-    }
-    telas.push({ secao: 'Gancho', render: renderGancho });
-    nivel.explicacao.forEach((b, i) => telas.push({ secao: 'Explicação', render: renderBloco(b, i) }));
-    nivel.minimo.forEach((ex, i) => telas.push({ secao: 'Mínimo', render: renderExercicio(ex, i, 'Mínimo', nivel.minimo.length) }));
-    telas.push({ secao: 'Enigma', render: renderEnigma, trava: () => !minimoFeito() });
-    telas.push({ secao: 'Caixinha', render: renderCaixinha, trava: () => !resolvido(), oculta: () => !resolvido() });
-    nivel.extras.forEach((ex, i) => telas.push({ secao: 'Extras', render: renderExercicio(ex, i, 'Extra', nivel.extras.length), trava: () => !minimoFeito() }));
-  }
+  let secoes = [];
   const st = () => doNivel(nivel.id);
   const minimoFeito = () => nivel.minimo.every((ex) => (st().tentativas[ex.id] || 0) > 0);
   const resolvido = () => !!st().resolvido;
@@ -109,51 +95,56 @@
     $('#esforco').textContent = total === 0 ? '' : `${total} ${total === 1 ? 'tentativa' : 'tentativas'} neste nível`;
   }
 
-  function irPara(i) {
-    const t = telas[i];
-    if (!t || (t.trava && t.trava())) return;
-    st().pos = i; salvar();
-    const tela = $('#tela');
-    tela.innerHTML = '';
-    t.render(tela);
-    tela.focus({ preventScroll: true });
-    window.scrollTo({ top: 0 });
-    renderAbas(); renderPassos(); esforco();
+  function montarSecoes() {
+    if (nivel.tipo === 'aguardando') {
+      secoes = [{ id: 's-aguardando', partes: [renderAguardando] }];
+      return;
+    }
+    secoes = [
+      { id: 's-gancho', nome: 'Gancho', partes: [renderGancho] },
+      { id: 's-explicacao', nome: 'Explicação', titulo: 'Explicação', partes: nivel.explicacao.map((b, i) => renderBloco(b, i)) },
+      { id: 's-minimo', nome: 'Mínimo', titulo: 'Mínimo', sub: 'Isto conta como nível cumprido.', partes: nivel.minimo.map((ex, i) => renderExercicio(ex, i, 'Mínimo', nivel.minimo.length)) },
+      { id: 's-enigma', nome: 'Enigma', partes: [renderEnigma] },
+      { id: 's-caixinha', nome: 'Caixinha', partes: [renderCaixinha], visivel: resolvido },
+      { id: 's-extras', nome: 'Extras', titulo: 'Extras', sub: 'Opcionais. Para quando o Mínimo já estiver feito.', partes: nivel.extras.map((ex, i) => renderExercicio(ex, i, 'Extra', nivel.extras.length)) },
+    ];
+  }
+
+  function renderSecao(sec) {
+    const velha = document.getElementById(sec.id);
+    const nova = el('section', { id: sec.id, class: 'secao' });
+    if (sec.visivel && !sec.visivel()) nova.hidden = true;
+    else {
+      if (sec.titulo) nova.append(el('h2', { class: 'titulo-secao' }, sec.titulo));
+      if (sec.sub) nova.append(el('p', { class: 'sub-secao' }, sec.sub));
+      sec.partes.forEach((r) => { const c = el('article', { class: 'cartao' }); r(c); nova.append(c); });
+    }
+    if (velha) velha.replaceWith(nova); else $('#tela').append(nova);
+  }
+
+  function renderPagina() {
+    $('#tela').innerHTML = '';
+    secoes.forEach(renderSecao);
+    renderAbas(); esforco();
+  }
+
+  function atualizar(...ids) {
+    secoes.filter((sec) => ids.includes(sec.id)).forEach(renderSecao);
+    renderAbas(); esforco();
+  }
+
+  function rolarPara(id) {
+    const e = document.getElementById(id);
+    if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function renderAbas() {
     const abas = $('#abas');
     abas.innerHTML = '';
-    if (telas.length < 2) return;
-    const atual = telas[st().pos].secao;
-    const vistas = [];
-    telas.forEach((t, i) => {
-      if (vistas.includes(t.secao) || (t.oculta && t.oculta())) return;
-      vistas.push(t.secao);
-      const b = el('button', { type: 'button', 'aria-current': String(t.secao === atual), onclick: () => irPara(i) }, t.secao);
-      if (t.trava && t.trava()) { b.disabled = true; b.title = 'Abre depois do Mínimo'; }
-      abas.append(b);
+    secoes.forEach((sec) => {
+      if (!sec.nome || (sec.visivel && !sec.visivel())) return;
+      abas.append(el('button', { type: 'button', onclick: () => rolarPara(sec.id) }, sec.nome));
     });
-  }
-
-  function proximaVisivel(i, passo) {
-    let j = i + passo;
-    while (telas[j] && telas[j].oculta && telas[j].oculta()) j += passo;
-    return j;
-  }
-  function renderPassos() {
-    const p = $('#passos');
-    p.innerHTML = '';
-    if (telas.length < 2) return;
-    const i = st().pos;
-    const ant = proximaVisivel(i, -1), prox = proximaVisivel(i, +1);
-    const bAnt = el('button', { type: 'button', class: 'botao secundario', onclick: () => irPara(ant) }, '← Voltar');
-    bAnt.disabled = !telas[ant];
-    const bProx = el('button', { type: 'button', class: 'botao', onclick: () => irPara(prox) }, 'Seguir →');
-    const travada = !telas[prox] || (telas[prox].trava && telas[prox].trava());
-    bProx.disabled = travada;
-    if (telas[prox] && travada && telas[prox].secao !== 'Caixinha') bProx.textContent = 'Envie as tentativas do Mínimo';
-    p.append(bAnt, bProx);
   }
 
   // ---------- telas ----------
@@ -250,7 +241,9 @@
           retorno.append(el('div', { class: 'retorno ainda' }, `Ainda não bate${faltam.length > 1 || (ex.campos && ex.campos.length > 1) ? ' em: ' + faltam.join(', ') : ''}. A tentativa conta do mesmo jeito.`));
         }
         if (ex.caderno || certo) { s.gabaritos[ex.id] = true; salvar(); mostrarGabarito(); } else botaoGabarito();
-        renderDicas(); esforco(); renderPassos(); renderAbas();
+        renderDicas(); esforco();
+        const cartaoEnigma = document.querySelector('#s-enigma article');
+        if (cartaoEnigma && cartaoEnigma.dataset.aberto !== String(minimoFeito())) atualizar('s-enigma');
       };
 
       if (ex.caderno) {
@@ -300,7 +293,12 @@
     if (e.depois) tela.append(el('div', {}, e.depois));
     if (resolvido()) {
       tela.append(el('div', { class: 'retorno certo' }, `Resolvido. A chave foi <strong>${s.resolvido}</strong>. Anote no caderno: é ela que abre o próximo nível em qualquer aparelho.`),
-        el('button', { type: 'button', class: 'botao', onclick: () => irPara(telas.findIndex((t) => t.secao === 'Caixinha')) }, 'Ver a caixinha surpresa'));
+        el('button', { type: 'button', class: 'botao', onclick: () => rolarPara('s-caixinha') }, 'Ver a caixinha surpresa'));
+      return;
+    }
+    tela.dataset.aberto = String(minimoFeito());
+    if (!minimoFeito()) {
+      tela.append(el('p', { class: 'caderno' }, 'O campo da chave aparece quando você tiver enviado uma tentativa em cada exercício do Mínimo. Pode ir pensando nos números desde já.'));
       return;
     }
     const form = el('form', { class: 'campos' });
@@ -342,8 +340,8 @@
       registrarChave(chave, r.nivel);
       if (!estado.atual) estado.atual = 'INICIO';
       salvar();
-      montarTelas();
-      irPara(telas.findIndex((t) => t.secao === 'Caixinha'));
+      atualizar('s-enigma', 's-caixinha');
+      rolarPara('s-caixinha');
     });
     tela.append(form, retorno, areaDicas);
     renderDicas();
@@ -386,11 +384,11 @@
 
   function mostrar(niv) {
     nivel = niv;
-    montarTelas();
+    montarSecoes();
     $('#titulo-nivel').textContent = nivel.titulo;
     document.title = `Trilha · ${nivel.titulo}`;
-    const pos = Math.min(st().pos || 0, telas.length - 1);
-    irPara(telas[pos] && !(telas[pos].trava && telas[pos].trava()) ? pos : 0);
+    renderPagina();
+    window.scrollTo({ top: 0 });
     renderAnteriores();
   }
 

@@ -35,7 +35,7 @@
     return JSON.parse(new TextDecoder().decode(u));
   };
   const numero = (s) => {
-    let t = String(s).trim().replace(/\s/g, '');
+    let t = String(s).trim().replace(/\s/g, '').replace(/[−–]/g, '-');
     if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); // 1.000.000
     t = t.replace(',', '.');
     return t === '' ? NaN : Number(t);

@@ -119,3 +119,9 @@ a { color: var(--acento-2); }
 .rolar { overflow-x: auto; }
 ol { padding-left: 22px; }
 ol li { margin: 6px 0; }
+
+/* tabela de bits (pesos em cima, bits embaixo) */
+table.bits { margin: 0.8em auto; border-collapse: collapse; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95em; }
+table.bits td { padding: 0.15em 0.45em; text-align: center; }
+table.bits tr:first-child td { color: var(--suave, #777); font-size: 0.85em; }
+

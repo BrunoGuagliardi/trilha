@@ -43,7 +43,7 @@
   const bate = (dado, esperado) => {
     const opcoes = Array.isArray(esperado) ? esperado : [esperado];
     return opcoes.some((e) => typeof e === 'number'
-      ? Math.abs(numero(dado) - e) < 1e-9
+      ? [numero(dado), Number(String(dado).trim().replace(/\s/g, '').replace(/[−–]/g, '-').replace(',', '.'))].some((v) => Math.abs(v - e) < 1e-9)
       : normalizarChave(dado) === normalizarChave(String(e)));
   };
 

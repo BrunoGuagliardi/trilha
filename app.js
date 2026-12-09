@@ -151,6 +151,11 @@
   function renderGancho(tela) {
     const g = nivel.gancho;
     tela.append(el('div', { class: 'rotulo' }, nivel.materia), el('h1', {}, g.titulo), el('div', {}, g.html));
+    if (g.prever) {
+      const d = el('details', { class: 'prever' });
+      d.append(el('summary', {}, g.prever.pergunta + ' <span class="contador">(pense, depois toque)</span>'), el('div', {}, g.prever.revelar));
+      tela.append(d);
+    }
     if (g.jogo) tela.append(jogoAdivinhar(g.jogo.max));
     if (g.depois) tela.append(el('div', {}, g.depois));
   }

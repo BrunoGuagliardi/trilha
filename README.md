@@ -5,7 +5,7 @@ Site de estudo pessoal, um nível por vez. Abre no celular e no PC, sem servidor
 ## Como funciona
 
 - Só o nível atual fica visível. O primeiro está em `niveis/inicio.json`.
-- Cada nível seguinte fica em `niveis/<id>.bin`, cifrado com AES-GCM. A chave vem da resposta do enigma do nível anterior (PBKDF2-SHA256, 250 mil iterações), e o nome do arquivo também sai dela. Não existe lista de níveis no repositório.
+- Cada nível seguinte fica em `niveis/<id>.bin`, cifrado com AES-GCM. A chave vem da resposta do enigma do nível anterior (PBKDF2-SHA256, 250 mil iterações), e o nome do arquivo também sai dela. Não existe lista de níveis no repositório. Alguns arquivos `.bin` são iscas aleatórias, para que contar arquivos não diga quantos níveis existem.
 - Cada nível só é escrito quando alguém chega nele. O texto-fonte com as respostas nunca entra no repositório.
 - Respostas e gabaritos do nível aberto vêm só embaralhados. Não é segurança: serve para não bater o olho sem querer.
 - O progresso fica no navegador (localStorage). Em outro aparelho, basta digitar a chave em "Tenho uma chave".

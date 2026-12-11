@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lógica: proposições, implicação e quantificadores · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/logica">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte I. Indução</p>
+<h1>Lógica: proposições, implicação e quantificadores</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 1 e 2 (p. 3 a 7). Exercícios: apêndice A.1</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>&quot;Se chover, eu levo guarda-chuva.&quot; Não choveu e eu levei guarda-chuva. Eu menti? Responda antes de ler.</p>
+</aside><h2>Passo 1: proposição é uma frase que é verdadeira ou falsa</h2>
+<ul>
+<li>&quot;7 é primo&quot; é uma proposição (verdadeira).</li>
+<li>&quot;2 + 2 = 5&quot; é uma proposição (falsa).</li>
+<li>&quot;Feche a porta&quot; não é: não faz sentido perguntar se é verdade.</li>
+</ul>
+<p>Proposições se combinam com <strong>conectivos</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Conectivo</th>
+<th>Símbolo</th>
+<th>É verdadeira quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>não A</td>
+<td>¬A</td>
+<td>A é falsa</td>
+</tr>
+<tr>
+<td>A e B</td>
+<td>A ∧ B</td>
+<td>as duas são verdadeiras</td>
+</tr>
+<tr>
+<td>A ou B</td>
+<td>A ∨ B</td>
+<td>pelo menos uma é verdadeira</td>
+</tr>
+<tr>
+<td>se A então B</td>
+<td>A ⇒ B</td>
+<td><strong>só é falsa</strong> quando A é verdadeira e B é falsa</td>
+</tr>
+<tr>
+<td>A se e somente se B</td>
+<td>A ⇔ B</td>
+<td>A e B têm o mesmo valor</td>
+</tr>
+</tbody></table>
+<h2>Passo 2: a implicação, que confunde todo mundo</h2>
+<p>A ⇒ B é uma <strong>promessa</strong>: &quot;sempre que A acontecer, B acontece&quot;. A promessa só é quebrada num caso: A aconteceu e B não.</p>
+<table>
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+<th>A ⇒ B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>V</td>
+<td>V</td>
+<td>V</td>
+</tr>
+<tr>
+<td>V</td>
+<td>F</td>
+<td><strong>F</strong></td>
+</tr>
+<tr>
+<td>F</td>
+<td>V</td>
+<td>V</td>
+</tr>
+<tr>
+<td>F</td>
+<td>F</td>
+<td>V</td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>E então, no &quot;Antes de ler, tente&quot;, eu menti?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Não. Não choveu (A falsa), então a promessa não foi posta à prova. Levar ou não o guarda-chuva não importa: A ⇒ B é verdadeira. É a terceira linha da tabela. O Teorema 1 das notas diz exatamente isso: com A falsa, A ⇒ B é sempre verdadeira.</p>
+</details></div><p>Três parentes da implicação A ⇒ B:</p>
+<table>
+<thead>
+<tr>
+<th>Nome</th>
+<th>Forma</th>
+<th>Equivale a A ⇒ B?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Recíproca</td>
+<td>B ⇒ A</td>
+<td>não</td>
+</tr>
+<tr>
+<td>Contrária</td>
+<td>¬A ⇒ ¬B</td>
+<td>não</td>
+</tr>
+<tr>
+<td><strong>Contrapositiva</strong></td>
+<td>¬B ⇒ ¬A</td>
+<td><strong>sim</strong></td>
+</tr>
+</tbody></table>
+<p>A contrapositiva é uma ferramenta de prova: às vezes provar &quot;se n² é par, então n é par&quot; é difícil, mas &quot;se n é ímpar, então n² é ímpar&quot; é fácil, e as duas dizem a mesma coisa.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>&quot;Se n é múltiplo de 4, então n é par.&quot; Escreva a recíproca e a contrapositiva. Qual delas é verdadeira?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Recíproca: &quot;se n é par, então n é múltiplo de 4&quot;. Falsa (n = 6).
+Contrapositiva: &quot;se n não é par, então n não é múltiplo de 4&quot;. Verdadeira, como a original.</p>
+</details></div><h2>Passo 3: negar &quot;e&quot; e &quot;ou&quot; (leis de De Morgan)</h2>
+<ul>
+<li>¬(A ∧ B) é o mesmo que ¬A ∨ ¬B.</li>
+<li>¬(A ∨ B) é o mesmo que ¬A ∧ ¬B.</li>
+</ul>
+<p>E a negação de uma implicação: ¬(A ⇒ B) é A ∧ ¬B. (&quot;Não é verdade que se chover eu levo guarda-chuva&quot; = &quot;choveu e eu não levei&quot;.)</p>
+<p>Isso aparece direto em programação: <code>!(x &gt; 0 &amp;&amp; y &gt; 0)</code> é o mesmo que <code>x &lt;= 0 || y &lt;= 0</code>.</p>
+<h2>Passo 4: predicados e quantificadores</h2>
+<p>&quot;n é par&quot; não é proposição: depende de n. É um <strong>predicado</strong>, P(n). Vira proposição quando você fixa n ou usa um quantificador:</p>
+<ul>
+<li><strong>∀n ∈ ℕ, P(n)</strong>: &quot;para todo n, P(n)&quot;. Para mostrar que é falsa, basta <strong>um</strong> contraexemplo.</li>
+<li><strong>∃n ∈ ℕ, P(n)</strong>: &quot;existe n tal que P(n)&quot;. Para mostrar que é verdadeira, basta <strong>um</strong> exemplo.</li>
+</ul>
+<p>Negar troca o quantificador e nega o de dentro:</p>
+<ul>
+<li>¬(∀n, P(n)) é ∃n, ¬P(n).</li>
+<li>¬(∃n, P(n)) é ∀n, ¬P(n).</li>
+</ul>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Negue: &quot;todo aluno da turma passou em Discreta&quot;.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>&quot;Existe pelo menos um aluno da turma que não passou em Discreta.&quot; (E <strong>não</strong> &quot;nenhum aluno passou&quot;, que é uma afirmação muito mais forte.)</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Negue: ∀x ∈ ℝ, ∃y ∈ ℝ, y &gt; x. A original é verdadeira?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Negação: ∃x ∈ ℝ, ∀y ∈ ℝ, y ≤ x (&quot;existe um real maior ou igual a todos&quot;). A original é verdadeira (para qualquer x, y = x + 1 serve), logo a negação é falsa.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>A <strong>ordem</strong> dos quantificadores importa. &quot;∀x ∃y, y &gt; x&quot; (para cada x existe um y maior, que pode depender de x) é verdadeira em ℝ. &quot;∃y ∀x, y &gt; x&quot; (existe um y maior que todos) é falsa.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva uma promessa sua do tipo &quot;se A então B&quot; e preencha a tabela-verdade dela com situações reais. Depois escreva a contrapositiva com suas palavras.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>A ⇒ B só é falsa com A verdadeira e B falsa.</li>
+<li>A ⇒ B equivale à contrapositiva ¬B ⇒ ¬A, não à recíproca.</li>
+<li>De Morgan: negar &quot;e&quot; vira &quot;ou&quot; de negações, e vice-versa.</li>
+<li>Negar ∀ vira ∃ com o predicado negado, e vice-versa. A ordem dos quantificadores importa.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<span></span>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="conjuntos-e-somatorios.html">Conjuntos, inteiros e somatórios →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

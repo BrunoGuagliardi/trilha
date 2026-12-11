@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aproximação assintótica (≈) · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/aproximacao-assintotica">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte I. Indução</p>
+<h1>Aproximação assintótica (≈)</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidade 4 (p. 12), Teorema 7. Exercícios: apêndice A.3</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Um algoritmo faz n² + 100n operações. Para n = 1.000.000, que porcentagem do total vem do &quot;+ 100n&quot;? Faça a conta aproximada.</p>
+</aside><h2>Passo 1: o que importa quando n é grande</h2>
+<p>Com n = 1.000.000:</p>
+<ul>
+<li>n² = 1.000.000.000.000 (10¹²)</li>
+<li>100n = 100.000.000 (10⁸)</li>
+</ul>
+<p>O &quot;+ 100n&quot; é 10⁸ / 10¹² = 0,0001 = <strong>0,01%</strong> do n². Para n grande, n² + 100n &quot;é praticamente&quot; n². A aproximação assintótica dá um sentido exato para esse &quot;praticamente&quot;.</p>
+<h2>Passo 2: a definição</h2>
+<p>f(n) ≈ g(n) (&quot;f é aproximadamente igual a g&quot;) quando</p>
+<p>lim (n → ∞) f(n)/g(n) = 1.</p>
+<p>Ou seja: a <strong>razão</strong> entre as duas vai para 1. Não é a diferença que vai para zero.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Mostre que n² + 100n ≈ n².</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>(n² + 100n)/n² = 1 + 100/n, que vai para 1 quando n → ∞. Logo n² + 100n ≈ n².</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 2</div><p>É verdade que 2n² ≈ n²? E que n² + n ≈ n² + 1000n?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>2n² ≈ n²: <strong>não</strong>. A razão é 2, não 1. A aproximação assintótica guarda a constante da frente (diferente do O grande, que você verá em Algoritmos, onde 2n² e n² são &quot;da mesma ordem&quot;).</p>
+<p>n² + n ≈ n² + 1000n: <strong>sim</strong>. A razão é (n² + n)/(n² + 1000n) = (1 + 1/n)/(1 + 1000/n) → 1.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>f ≈ g <strong>não</strong> quer dizer que f − g → 0. Exemplo: n² + n ≈ n², mas a diferença é n, que vai para o infinito. O que vai para zero é o <strong>erro relativo</strong>.</p>
+</aside><h2>Passo 3: o mesmo, escrito com o erro relativo (Teorema 7)</h2>
+<p>f(n) ≈ g(n) se e só se dá para escrever</p>
+<p>f(n) = g(n)·(1 + ε(n)), com ε(n) → 0.</p>
+<p>O ε(n) é o &quot;erro percentual&quot; de usar g no lugar de f. No exemplo, ε(n) = 100/n: com n = 10⁶, o erro é 0,01%.</p>
+<h2>Passo 4: a regra prática para polinômios e afins</h2>
+<p>Para achar um g simples com f ≈ g:</p>
+<ol>
+<li>Identifique o termo que <strong>cresce mais rápido</strong>.</li>
+<li>Fique com ele, <strong>com a constante</strong>.</li>
+</ol>
+<p>A escala de crescimento, do mais lento ao mais rápido:</p>
+<p>constante &lt; lg n &lt; √n &lt; n &lt; n lg n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n!</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Ache um g simples com f ≈ g para:</p>
+<ol>
+<li>f(n) = 3n³ − 5n² + 7</li>
+<li>f(n) = n lg n + 4n</li>
+<li>f(n) = 2ⁿ + n¹⁰</li>
+</ol>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><ol>
+<li>3n³ (a razão é 1 − 5/(3n) + 7/(3n³) → 1).</li>
+<li>n lg n (a razão é 1 + 4/lg n → 1, só que <strong>devagar</strong>: com n = 1024, lg n = 10 e o erro ainda é 40%).</li>
+<li>2ⁿ (exponencial ganha de qualquer polinômio, embora para n pequeno o n¹⁰ seja muito maior).</li>
+</ol>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 4</div><p>A soma 1 + 2 + … + n é aproximadamente igual a quê?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>n(n+1)/2 = n²/2 + n/2 ≈ n²/2.</p>
+</details></div><h2>Passo 5: por que isso aparece em computação</h2>
+<p>Quando você conta quantas operações um algoritmo faz, sai uma expressão feia, como ⌊lg n⌋ + 1 ou n(n − 1)/2. A aproximação assintótica diz qual parte manda: &quot;o algoritmo faz cerca de n²/2 comparações&quot;. As provas de Discreta costumam pedir exatamente isso depois de uma contagem.</p>
+<aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva com suas palavras a diferença entre &quot;a diferença vai para zero&quot; e &quot;a razão vai para 1&quot;. Use o exemplo de n² + n e n².</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>f ≈ g quando f/g → 1.</li>
+<li>Equivalente: f = g(1 + ε) com ε → 0 (ε é o erro relativo).</li>
+<li>Guarde o termo que cresce mais rápido, com a constante.</li>
+<li>2n² não é ≈ n² (razão 2).</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="conjuntos-e-somatorios.html">← Conjuntos, inteiros e somatórios</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="piso-e-teto.html">Piso e teto →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

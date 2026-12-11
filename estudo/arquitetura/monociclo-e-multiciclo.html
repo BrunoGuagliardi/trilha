@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Processador monociclo e multiciclo · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/monociclo-e-multiciclo">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · O processador</p>
+<h1>Processador monociclo e multiciclo</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, item &quot;processadores MIPS monociclo e multiciclo&quot;. Patterson e Hennessy, Organização e Projeto de Computadores, seções 4.1 a 4.4</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Uma lavanderia tem uma máquina que lava, seca e passa, tudo junto, em 2 horas por cesto. Lavar uma camiseta leva o mesmo tempo que lavar um edredom. Qual é o problema dessa máquina?</p>
+</aside><h2>Passo 1: as etapas de uma instrução</h2>
+<p>Toda instrução MIPS passa, mais ou menos, por estas etapas:</p>
+<ol>
+<li><strong>Busca</strong> (IF): lê a instrução da memória no endereço do PC; PC = PC + 4.</li>
+<li><strong>Decodificação</strong> (ID): descobre qual instrução é e lê os registradores.</li>
+<li><strong>Execução</strong> (EX): a ULA calcula (soma, compara, calcula endereço).</li>
+<li><strong>Memória</strong> (MEM): <code>lw</code> lê, <code>sw</code> escreve.</li>
+<li><strong>Escrita</strong> (WB): grava o resultado num registrador.</li>
+</ol>
+<p>Nem toda instrução usa todas: <code>add</code> não usa MEM; <code>sw</code> e <code>beq</code> não usam WB.</p>
+<h2>Passo 2: o caminho de dados</h2>
+<p>O <strong>caminho de dados</strong> é o hardware por onde os dados passam: PC, memória de instruções, banco de registradores, ULA, memória de dados, e os MUX que escolhem os caminhos. A <strong>unidade de controle</strong> olha o campo <code>op</code> da instrução e liga os sinais certos: &quot;a ULA soma ou subtrai?&quot;, &quot;escreve no registrador?&quot;, &quot;lê a memória?&quot;.</p>
+<h2>Passo 3: monociclo</h2>
+<p>No <strong>monociclo</strong>, cada instrução faz tudo em <strong>um</strong> ciclo de relógio. Simples, mas o ciclo tem que caber a instrução <strong>mais lenta</strong> (em geral, <code>lw</code>, que passa por todas as etapas).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Suponha: memória 200 ps, banco de registradores 100 ps, ULA 200 ps. Quanto dura um <code>lw</code> e um <code>add</code>? Qual é o ciclo do monociclo?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><ul>
+<li><code>lw</code>: busca 200 + registradores 100 + ULA 200 + memória 200 + escrita 100 = 800 ps.</li>
+<li><code>add</code>: 200 + 100 + 200 + 100 = 600 ps (não usa a memória de dados).</li>
+</ul>
+<p>O ciclo precisa ser 800 ps, e o <code>add</code> desperdiça 200 ps por instrução. É a máquina da lavanderia.</p>
+</details></div><h2>Passo 4: multiciclo</h2>
+<p>No <strong>multiciclo</strong>, cada etapa leva <strong>um ciclo curto</strong>, e cada instrução usa só os ciclos de que precisa:</p>
+<table>
+<thead>
+<tr>
+<th>Instrução</th>
+<th>Ciclos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>lw</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>sw</code>, <code>add</code> (tipo R)</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>beq</code></td>
+<td>3</td>
+</tr>
+</tbody></table>
+<p>Vantagens: o ciclo é o da etapa mais lenta (não da instrução mais lenta), e uma mesma ULA e uma mesma memória podem ser reaproveitadas em ciclos diferentes. O controle vira uma <strong>máquina de estados</strong>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Com ciclo de 200 ps no multiciclo, quanto dura um <code>lw</code>, um <code>add</code> e um <code>beq</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>lw</code>: 5·200 = 1.000 ps. <code>add</code>: 800 ps. <code>beq</code>: 600 ps. Repare que o <code>lw</code> ficou <strong>mais lento</strong> que no monociclo (800 ps): há perdas em cada etapa ser forçada a durar um ciclo inteiro. O ganho depende de quantas instruções curtas o programa tem.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Achar que multiciclo é sempre mais rápido. Não é: ele economiza nas instruções curtas e perde um pouco nas longas. A grande melhoria vem com o <strong>pipeline</strong>, duas páginas adiante.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe as 5 etapas como 5 caixas em fila, e pinte as que cada instrução usa: <code>lw</code>, <code>sw</code>, <code>add</code>, <code>beq</code>.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Etapas: busca, decodificação, execução, memória, escrita.</li>
+<li>Caminho de dados + unidade de controle.</li>
+<li>Monociclo: 1 ciclo por instrução, do tamanho da mais lenta.</li>
+<li>Multiciclo: um ciclo curto por etapa; cada instrução usa só o que precisa.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="mips-instrucoes.html">← A linguagem do processador: instruções MIPS</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<a class="prox" href="desempenho.html">Avaliação de desempenho e lei de Amdahl →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

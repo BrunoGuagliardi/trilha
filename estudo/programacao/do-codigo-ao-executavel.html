@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Do código ao programa que roda · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/do-codigo-ao-executavel">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Revisão de Programação 1</p>
+<h1>Do código ao programa que roda</h1>
+<p class="material"><strong>No material:</strong> Slides de C de Prog 1 (Bona e Castilho), slides 3 a 8 e 13 a 20</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Você digita <code>gcc oi.c -o oi</code> e depois <code>./oi</code>. Quantos arquivos existem na pasta depois disso, e qual deles o computador realmente executa?</p>
+</aside><h2>Passo 1: o menor programa possível</h2>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf(&quot;Oi, mundo\n&quot;);
+    return 0;
+}
+</code></pre>
+<p>Leia de cima para baixo:</p>
+<ul>
+<li><code>#include &lt;stdio.h&gt;</code> não é C &quot;de verdade&quot;: é um recado para o <strong>pré-processador</strong>, que cola ali o arquivo <code>stdio.h</code>. É nele que está avisado que <code>printf</code> existe.</li>
+<li><code>int main(void)</code> é a função por onde o programa começa. Todo programa em C tem exatamente uma <code>main</code>.</li>
+<li><code>printf(&quot;Oi, mundo\n&quot;);</code> escreve na tela. O <code>\n</code> é a quebra de linha.</li>
+<li><code>return 0;</code> devolve 0 para o sistema operacional. Zero quer dizer &quot;deu tudo certo&quot;; outro número é código de erro.</li>
+</ul>
+<h2>Passo 2: compilar e rodar</h2>
+<p>O arquivo <code>oi.c</code> é texto. O processador não lê texto: ele lê instruções de máquina. O <code>gcc</code> faz a tradução.</p>
+<pre><code>gcc oi.c -o oi -std=c90 -Wall -g
+./oi
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Pedaço</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-o oi</code></td>
+<td>nome do executável que vai sair (sem isso, sai <code>a.out</code>)</td>
+</tr>
+<tr>
+<td><code>-Wall</code></td>
+<td>liga os avisos (<em>warnings</em>). Leia todos: muitos são bugs</td>
+</tr>
+<tr>
+<td><code>-g</code></td>
+<td>guarda informação para o depurador (gdb, valgrind)</td>
+</tr>
+<tr>
+<td><code>-std=c90</code></td>
+<td>usa o padrão C90, como nos slides. Em Prog 2 vale conferir qual padrão o professor pede</td>
+</tr>
+<tr>
+<td><code>-lm</code></td>
+<td>liga a biblioteca de matemática (precisa para <code>sqrt</code>, <code>pow</code>)</td>
+</tr>
+</tbody></table>
+<p>E o <code>./</code> em <code>./oi</code> diz &quot;o programa <code>oi</code> que está <strong>nesta</strong> pasta&quot;.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Depois de <code>gcc oi.c -o oi</code> e <code>./oi</code>, quantos arquivos há na pasta e qual é executado?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Dois: <code>oi.c</code> (o texto que você escreveu) e <code>oi</code> (o executável). O computador executa <code>oi</code>. Se você mudar o <code>oi.c</code> e esquecer de compilar de novo, vai rodar a versão velha. Esse é um dos erros mais comuns de quem está começando.</p>
+</details></div><h2>Passo 3: variáveis têm tipo</h2>
+<p>Em C, toda variável é declarada com um tipo antes de ser usada:</p>
+<pre><code class="language-c">int idade = 20;        /* inteiro */
+float altura = 1.75;   /* número com vírgula (precisão simples) */
+double pi = 3.14159;   /* número com vírgula (precisão dupla) */
+char letra = &#39;A&#39;;      /* um caractere, que no fundo é um inteiro pequeno */
+</code></pre>
+<p>O tipo diz duas coisas: <strong>quantos bytes</strong> a variável ocupa e <strong>como interpretar</strong> esses bytes.</p>
+<p>Uma pegadinha clássica é a divisão entre inteiros:</p>
+<pre><code class="language-c">int a = 7, b = 2;
+printf(&quot;%d\n&quot;, a / b);          /* imprime 3, não 3.5 */
+printf(&quot;%f\n&quot;, (float)a / b);   /* imprime 3.500000 */
+</code></pre>
+<p>Quando os dois lados da divisão são <code>int</code>, o resultado é <code>int</code>, e a parte decimal é jogada fora. O <code>(float)</code> é um <em>cast</em>: converte <code>a</code> para <code>float</code> antes da conta.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>O que imprime <code>printf(&quot;%d&quot;, 9 / 4 * 4);</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>8</code>. Primeiro <code>9 / 4</code> dá <code>2</code> (divisão inteira), depois <code>2 * 4</code> dá <code>8</code>. A ordem é da esquerda para a direita, porque <code>/</code> e <code>*</code> têm a mesma precedência.</p>
+</details></div><h2>Passo 4: ler e escrever</h2>
+<p><code>printf</code> escreve. <code>scanf</code> lê. Os dois usam &quot;códigos de formato&quot;:</p>
+<table>
+<thead>
+<tr>
+<th>Formato</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>%d</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>%f</code></td>
+<td>no <code>printf</code>, serve para <code>float</code> e <code>double</code>; no <code>scanf</code>, <code>%f</code> lê <code>float</code> e <code>%lf</code> lê <code>double</code></td>
+</tr>
+<tr>
+<td><code>%c</code></td>
+<td><code>char</code></td>
+</tr>
+<tr>
+<td><code>%s</code></td>
+<td>string</td>
+</tr>
+</tbody></table>
+<pre><code class="language-c">int n;
+scanf(&quot;%d&quot;, &amp;n);
+printf(&quot;Você digitou %d\n&quot;, n);
+</code></pre>
+<p>O <code>&amp;</code> em <code>&amp;n</code> é &quot;o endereço de n&quot;. O <code>scanf</code> precisa saber <strong>onde</strong> guardar o número, não quanto <code>n</code> vale agora. Isso vai fazer todo o sentido na página de ponteiros.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Esquecer o <code>&amp;</code> no <code>scanf</code>: <code>scanf(&quot;%d&quot;, n);</code> compila (talvez com aviso) e quebra em tempo de execução, porque o <code>scanf</code> vai escrever num endereço aleatório. Com <code>-Wall</code>, o gcc costuma avisar. Por isso o <code>-Wall</code> sempre.</p>
+</aside><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>O <code>scanf</code> devolve um número. O que ele significa? (Dica: slide 20.)</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Quantos valores ele conseguiu ler com sucesso. <code>scanf(&quot;%d %d&quot;, &amp;a, &amp;b)</code> devolve 2 se leu os dois. Isso é muito usado em laços: <code>while (scanf(&quot;%d&quot;, &amp;x) == 1) { ... }</code> lê até a entrada acabar ou vir algo que não é número.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Qual é a diferença entre <code>&#39;A&#39;</code> e <code>&quot;A&quot;</code> em C?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>&#39;A&#39;</code> (aspas simples) é um <code>char</code>: um único número (65 na tabela ASCII). <code>&quot;A&quot;</code> (aspas duplas) é uma string: um vetor com dois caracteres, <code>&#39;A&#39;</code> e o terminador <code>&#39;\0&#39;</code>. A página de strings explica o <code>&#39;\0&#39;</code>.</p>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe o caminho: <code>oi.c</code> → (pré-processador) → (compilador) → (ligador) → <code>oi</code>. Embaixo de cada seta, escreva com uma frase sua o que acontece ali. A página de módulos e make volta nesse desenho.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>C é compilado: o texto vira executável pelo <code>gcc</code>. Mudou o código, compile de novo.</li>
+<li>Use <code>-Wall -g</code> sempre. Aviso do compilador é bug avisado antes.</li>
+<li><code>int / int</code> dá <code>int</code>. Para ter vírgula, converta um dos lados.</li>
+<li><code>scanf</code> precisa do endereço (<code>&amp;</code>) da variável.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<span></span>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="decisoes-e-lacos.html">Decisões e laços →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

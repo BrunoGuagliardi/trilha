@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Correlação e regressão linear · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="estatistica/correlacao-e-regressao">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Introdução à Estatística</a></nav>
+<main>
+<article>
+<p class="materia-tag">Introdução à Estatística · VII. Correlação e regressão</p>
+<h1>Correlação e regressão linear</h1>
+<p class="material"><strong>No material:</strong> Ficha CE009, item VII. Bussab e Morettin, cap. 4 e 16</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Cidades com mais sorveterias têm mais afogamentos. Sorvete causa afogamento? Que outra explicação você daria?</p>
+</aside><h2>Passo 1: o gráfico de dispersão</h2>
+<p>Horas de estudo (x) e nota (y) de 5 alunos:</p>
+<table>
+<thead>
+<tr>
+<th>x (horas)</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>y (nota)</td>
+<td>52</td>
+<td>58</td>
+<td>61</td>
+<td>69</td>
+<td>75</td>
+</tr>
+</tbody></table>
+<p>Num gráfico com x no eixo horizontal e y no vertical, os pontos sobem quase numa reta. Antes de qualquer conta, <strong>desenhe</strong>.</p>
+<h2>Passo 2: o coeficiente de correlação r</h2>
+<p>r mede a força da relação <strong>linear</strong>, de −1 a 1:</p>
+<ul>
+<li>r perto de 1: sobe junto, quase em reta.</li>
+<li>r perto de −1: um sobe, o outro desce, quase em reta.</li>
+<li>r perto de 0: sem relação <strong>linear</strong> (pode haver outra, como uma curva).</li>
+</ul>
+<p>Com as somas Sxx = ∑(x − x̄)², Syy = ∑(y − ȳ)² e Sxy = ∑(x − x̄)(y − ȳ):</p>
+<p>r = Sxy / √(Sxx·Syy).</p>
+<p>No exemplo: x̄ = 3, ȳ = 63. Sxx = 10, Syy = 330, Sxy = 57.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Calcule r. (√3300 ≈ 57,45.)</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>r = 57/√(10·330) = 57/57,45 ≈ <strong>0,992</strong>. Correlação linear positiva muito forte.</p>
+</details></div><h2>Passo 3: a reta de regressão</h2>
+<p>A reta que melhor prevê y a partir de x, no sentido de <strong>mínimos quadrados</strong> (menor soma dos quadrados das distâncias verticais dos pontos à reta):</p>
+<p>ŷ = a + b·x, com b = Sxy/Sxx e a = ȳ − b·x̄.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Ache a reta e preveja a nota de quem estuda 6 horas.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>b = 57/10 = 5,7 pontos por hora. a = 63 − 5,7·3 = 45,9. Reta: ŷ = 45,9 + 5,7x.</p>
+<p>Para x = 6: ŷ = 45,9 + 34,2 = 80,1.</p>
+</details></div><p>O <strong>R²</strong> (= r², na regressão simples) diz a fração da variação de y explicada pela reta. Aqui, 0,992² ≈ 0,98: a reta explica cerca de 98% da variação das notas <strong>nestes dados</strong>.</p>
+<h2>Passo 4: testar se a correlação é real</h2>
+<p>Com poucos pontos, um r alto pode sair por acaso. A ficha inclui o teste de H₀: ρ = 0 (ρ é a correlação na população), com a estatística</p>
+<p>t = r·√(n − 2)/√(1 − r²), que sob H₀ segue t de Student com n − 2 graus de liberdade.</p>
+<p>No exemplo: t = 0,992·√3/√(1 − 0,984) ≈ 13,8, muito acima do valor crítico (≈ 3,18 para 3 gl a 5%). Rejeita-se ρ = 0.</p>
+<h2>Passo 5: o que a regressão não diz</h2>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>E o sorvete do &quot;Antes de ler, tente&quot;?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Há uma terceira variável: o <strong>calor</strong>. No verão, mais gente toma sorvete e mais gente nada. Sorvete e afogamento estão correlacionados, mas um não causa o outro. Isso se chama <strong>variável de confusão</strong>.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Três erros clássicos. (1) <strong>Correlação não é causalidade</strong>: só um experimento controlado (com sorteio de quem recebe o tratamento) mostra causa com segurança. (2) <strong>Extrapolar</strong>: prever a nota de quem estuda 20 horas com essa reta dá 160, numa prova que vai até 100. A reta só vale perto dos dados. (3) <strong>r ≈ 0 não quer dizer &quot;sem relação&quot;</strong>: pontos em forma de U têm r perto de zero e relação forte.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Pense em duas coisas do seu dia que parecem andar juntas. Escreva se acha que uma causa a outra, e uma variável de confusão que poderia explicar a relação.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Primeiro o gráfico de dispersão.</li>
+<li>r = Sxy/√(SxxSyy), de −1 a 1; mede relação linear.</li>
+<li>Reta de mínimos quadrados: b = Sxy/Sxx, a = ȳ − bx̄.</li>
+<li>R² = fração da variação explicada.</li>
+<li>Correlação não é causa. Não extrapole.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="anova.html">← Análise de variância (ANOVA) a um critério</a>
+<a class="cima" href="index.html">Introdução à Estatística</a>
+<span></span>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

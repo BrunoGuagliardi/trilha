@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Strings a fundo · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/strings-a-fundo">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Preparo para Programação 2</p>
+<h1>Strings a fundo</h1>
+<p class="material"><strong>No material:</strong> Ficha de Prog 2 (CI1002), item &quot;manipulação de strings&quot;. Kernighan e Ritchie, cap. 5 e apêndice B3</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Você quer ler o nome completo de uma pessoa, &quot;Ana Maria Souza&quot;. Com <code>scanf(&quot;%s&quot;, nome);</code>, o que vai parar em <code>nome</code>?</p>
+</aside><h2>Passo 1: por que <code>scanf(&quot;%s&quot;)</code> não serve</h2>
+<p><code>%s</code> lê até o primeiro <strong>espaço</strong>. Com &quot;Ana Maria Souza&quot;, <code>nome</code> fica só com &quot;Ana&quot;, e o resto fica esperando na entrada para a próxima leitura. Pior: <code>%s</code> não sabe o tamanho de <code>nome</code> e pode escrever além do fim.</p>
+<p>A ferramenta certa é o <code>fgets</code>:</p>
+<pre><code class="language-c">char nome[100];
+if (fgets(nome, sizeof(nome), stdin) != NULL) {
+    /* nome tem a linha inteira, com o &#39;\n&#39; do Enter no fim (se coube) */
+}
+</code></pre>
+<p><code>fgets(destino, tamanho, de_onde)</code> lê <strong>no máximo</strong> <code>tamanho - 1</code> caracteres e sempre põe o <code>&#39;\0&#39;</code>. Nunca estoura.</p>
+<h2>Passo 2: tirar o <code>&#39;\n&#39;</code> do fim</h2>
+<pre><code class="language-c">#include &lt;string.h&gt;
+
+nome[strcspn(nome, &quot;\n&quot;)] = &#39;\0&#39;;
+</code></pre>
+<p><code>strcspn(s, &quot;\n&quot;)</code> devolve a posição do primeiro <code>&#39;\n&#39;</code> (ou o tamanho da string, se não houver). Trocar essa posição por <code>&#39;\0&#39;</code> corta a string ali.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Com <code>char s[5]; fgets(s, 5, stdin);</code> e o usuário digitando <code>abcdefg</code> + Enter, o que fica em <code>s</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>&quot;abcd&quot;</code>: 4 caracteres e o <code>&#39;\0&#39;</code>. O resto (<code>efg\n</code>) continua na entrada, esperando a próxima leitura.</p>
+</details></div><h2>Passo 3: as funções &quot;n&quot;, que respeitam limites</h2>
+<table>
+<thead>
+<tr>
+<th>Perigosa</th>
+<th>Mais segura</th>
+<th>Diferença</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>strcpy(d, o)</code></td>
+<td><code>strncpy(d, o, n)</code> ou <code>snprintf(d, n, &quot;%s&quot;, o)</code></td>
+<td>limitam quanto escrevem</td>
+</tr>
+<tr>
+<td><code>strcat(d, o)</code></td>
+<td><code>strncat(d, o, n)</code></td>
+<td><code>n</code> é quanto <strong>acrescentar</strong>, não o tamanho total</td>
+</tr>
+<tr>
+<td><code>sprintf(d, ...)</code></td>
+<td><code>snprintf(d, n, ...)</code></td>
+<td><code>snprintf</code> sempre termina com <code>&#39;\0&#39;</code></td>
+</tr>
+</tbody></table>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p><code>strncpy</code> <strong>não</strong> põe <code>&#39;\0&#39;</code> se a origem tiver <code>n</code> caracteres ou mais. Por isso muita gente prefere <code>snprintf(d, sizeof(d), &quot;%s&quot;, o)</code>, que sempre termina a string.</p>
+</aside><h2>Passo 4: percorrer uma string</h2>
+<p>O padrão de quase todo exercício de string:</p>
+<pre><code class="language-c">int conta_vogais(const char *s)
+{
+    int i, n = 0;
+    for (i = 0; s[i] != &#39;\0&#39;; i++)
+        if (strchr(&quot;aeiouAEIOU&quot;, s[i]) != NULL)
+            n++;
+    return n;
+}
+</code></pre>
+<ul>
+<li>O laço para no <code>&#39;\0&#39;</code>, não num tamanho fixo.</li>
+<li><code>const char *</code> promete que a função não altera a string. Ajuda o compilador a pegar erros.</li>
+<li><code>strchr(texto, c)</code> devolve um ponteiro para a primeira ocorrência de <code>c</code> em <code>texto</code>, ou <code>NULL</code>.</li>
+</ul>
+<p><code>&lt;ctype.h&gt;</code> tem testes prontos: <code>isdigit(c)</code>, <code>isalpha(c)</code>, <code>isspace(c)</code>, <code>toupper(c)</code>, <code>tolower(c)</code>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Escreva no papel <code>void maiusculas(char *s)</code>, que troca todas as letras por maiúsculas, usando <code>toupper</code>.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><pre><code class="language-c">#include &lt;ctype.h&gt;
+void maiusculas(char *s)
+{
+    int i;
+    for (i = 0; s[i] != &#39;\0&#39;; i++)
+        s[i] = toupper((unsigned char) s[i]);
+}
+</code></pre>
+<p>O <code>(unsigned char)</code> evita um problema com caracteres acentuados, que em algumas máquinas viram <code>char</code> negativo, e <code>toupper</code> de negativo é indefinido.</p>
+</details></div><h2>Passo 5: quebrar uma linha em pedaços</h2>
+<p>Ler um arquivo CSV como <code>ana,20,8.5</code> é muito comum em Prog 2. Dois caminhos:</p>
+<pre><code class="language-c">char nome[50];
+int idade;
+float nota;
+sscanf(linha, &quot;%49[^,],%d,%f&quot;, nome, &amp;idade, &amp;nota);
+</code></pre>
+<p><code>%49[^,]</code> lê até 49 caracteres que <strong>não</strong> são vírgula. O <code>sscanf</code> é o <code>scanf</code> que lê de uma string em vez do teclado.</p>
+<p>Ou com <code>strtok</code>, que corta a string nos separadores:</p>
+<pre><code class="language-c">char *pedaco = strtok(linha, &quot;,&quot;);
+while (pedaco != NULL) {
+    printf(&quot;[%s]\n&quot;, pedaco);
+    pedaco = strtok(NULL, &quot;,&quot;);
+}
+</code></pre>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p><code>strtok</code> <strong>altera</strong> a string original (troca os separadores por <code>&#39;\0&#39;</code>) e guarda estado escondido entre chamadas. Não use em string constante (<code>char *s = &quot;a,b&quot;;</code>) e não use duas ao mesmo tempo.</p>
+</aside><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Qual é a diferença entre <code>char s[] = &quot;oi&quot;;</code> e <code>char *s = &quot;oi&quot;;</code>? Em qual delas <code>s[0] = &#39;O&#39;;</code> é permitido?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>char s[] = &quot;oi&quot;;</code> cria um <strong>vetor</strong> de 3 bytes na sua variável, com uma cópia do texto: pode alterar. <code>char *s = &quot;oi&quot;;</code> cria um <strong>ponteiro</strong> para um texto constante guardado numa região só de leitura: alterar é comportamento indefinido e em geral dá <em>segmentation fault</em>.</p>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Faça uma tabela de duas colunas: &quot;lê do teclado&quot; (<code>scanf</code>, <code>fgets</code>) e &quot;lê de uma string&quot; (<code>sscanf</code>, <code>strtok</code>), com um exemplo seu em cada.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Linha inteira: <code>fgets</code>. Tire o <code>&#39;\n&#39;</code> com <code>strcspn</code>.</li>
+<li>Prefira as versões que recebem o tamanho (<code>snprintf</code>, <code>strncat</code>).</li>
+<li>Percorra até o <code>&#39;\0&#39;</code>. Use <code>const</code> quando não for alterar.</li>
+<li><code>sscanf</code> e <code>strtok</code> quebram linhas em campos; <code>strtok</code> altera a string.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="tipo-abstrato-de-dados.html">← Tipo abstrato de dados (TAD)</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="arquivos.html">Arquivos →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

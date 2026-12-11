@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Arquivos · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/arquivos">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Preparo para Programação 2</p>
+<h1>Arquivos</h1>
+<p class="material"><strong>No material:</strong> Ficha de Prog 2 (CI1002), item &quot;manipulação de arquivos&quot;. Kernighan e Ritchie, seção 7.5 e apêndice B1</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Tudo que seu programa guarda em variáveis some quando ele termina. Como um jogo lembra do seu recorde de ontem?</p>
+</aside><h2>Passo 1: abrir, usar, fechar</h2>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    FILE *f = fopen(&quot;recorde.txt&quot;, &quot;w&quot;);
+    if (f == NULL) {
+        perror(&quot;recorde.txt&quot;);
+        return 1;
+    }
+    fprintf(f, &quot;%d\n&quot;, 4200);
+    fclose(f);
+    return 0;
+}
+</code></pre>
+<ul>
+<li><code>fopen(nome, modo)</code> abre e devolve um <code>FILE *</code>, ou <code>NULL</code> se falhar (arquivo não existe, sem permissão…). <strong>Sempre confira</strong>.</li>
+<li><code>perror</code> imprime o nome que você passou e o motivo do erro, como &quot;recorde.txt: No such file or directory&quot;.</li>
+<li><code>fprintf(f, ...)</code> é o <code>printf</code> que escreve no arquivo.</li>
+<li><code>fclose(f)</code> grava o que estava no <em>buffer</em> e libera o arquivo.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;r&quot;</code></td>
+<td>lê; o arquivo precisa existir</td>
+</tr>
+<tr>
+<td><code>&quot;w&quot;</code></td>
+<td>escreve; <strong>apaga</strong> o conteúdo se já existir</td>
+</tr>
+<tr>
+<td><code>&quot;a&quot;</code></td>
+<td>escreve no fim, sem apagar</td>
+</tr>
+<tr>
+<td><code>&quot;r+&quot;</code></td>
+<td>lê e escreve; precisa existir</td>
+</tr>
+<tr>
+<td>acrescentar <code>b</code> (<code>&quot;rb&quot;</code>, <code>&quot;wb&quot;</code>)</td>
+<td>modo binário</td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Você abre com <code>&quot;w&quot;</code> um arquivo que já tinha 100 linhas e escreve uma. Quantas linhas ele tem depois?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Uma. O modo <code>&quot;w&quot;</code> zera o arquivo ao abrir. Para acrescentar, use <code>&quot;a&quot;</code>.</p>
+</details></div><h2>Passo 2: ler até o fim</h2>
+<pre><code class="language-c">FILE *f = fopen(&quot;notas.txt&quot;, &quot;r&quot;);
+float x, soma = 0;
+int n = 0;
+if (f == NULL) { perror(&quot;notas.txt&quot;); return 1; }
+while (fscanf(f, &quot;%f&quot;, &amp;x) == 1) {
+    soma += x;
+    n++;
+}
+fclose(f);
+if (n &gt; 0) printf(&quot;média %.2f\n&quot;, soma / n);
+</code></pre>
+<p>O laço continua enquanto <code>fscanf</code> consegue ler <strong>1</strong> número. Quando o arquivo acaba (ou aparece algo que não é número), ele para.</p>
+<p>Para ler linha a linha: <code>while (fgets(linha, sizeof(linha), f) != NULL) { ... }</code>.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p><code>while (!feof(f))</code> é uma armadilha conhecida: <code>feof</code> só fica verdadeiro <strong>depois</strong> de uma leitura falhar. O laço roda uma vez a mais e processa lixo (em geral, a última linha duas vezes). Teste o valor de retorno da própria leitura.</p>
+</aside><h2>Passo 3: <code>stdin</code>, <code>stdout</code>, <code>stderr</code></h2>
+<p>Todo programa já começa com três arquivos abertos:</p>
+<table>
+<thead>
+<tr>
+<th>Nome</th>
+<th>É</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>stdin</code></td>
+<td>entrada padrão (teclado)</td>
+<td><code>fgets(s, 100, stdin)</code></td>
+</tr>
+<tr>
+<td><code>stdout</code></td>
+<td>saída padrão (tela)</td>
+<td><code>printf(...)</code> é <code>fprintf(stdout, ...)</code></td>
+</tr>
+<tr>
+<td><code>stderr</code></td>
+<td>saída de erro (tela)</td>
+<td><code>fprintf(stderr, &quot;erro\n&quot;)</code></td>
+</tr>
+</tbody></table>
+<p>No terminal, dá para redirecionar: <code>./prog &lt; entrada.txt &gt; saida.txt</code>. O programa nem percebe: continua lendo de <code>stdin</code> e escrevendo em <code>stdout</code>. É assim que muitos corretores automáticos testam trabalhos.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Por que mensagens de erro devem ir para <code>stderr</code> e não para <code>stdout</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Porque com <code>./prog &gt; saida.txt</code> o <code>stdout</code> vai para o arquivo, e você não veria o erro na tela. O <code>stderr</code> continua aparecendo no terminal. Além disso, o erro não &quot;suja&quot; o arquivo de saída.</p>
+</details></div><h2>Passo 4: arquivos binários</h2>
+<p>Texto é legível, mas grande e lento de converter. Em binário, você grava os bytes da memória direto:</p>
+<pre><code class="language-c">typedef struct { int id; float nota; } registro_t;
+
+registro_t r = {7, 9.5};
+FILE *f = fopen(&quot;dados.bin&quot;, &quot;wb&quot;);
+if (f == NULL) { perror(&quot;dados.bin&quot;); return 1; }
+fwrite(&amp;r, sizeof(registro_t), 1, f);   /* endereço, tamanho de um, quantos, arquivo */
+fclose(f);
+</code></pre>
+<p>E para ler: <code>fread(&amp;r, sizeof(registro_t), 1, f)</code>, que devolve quantos itens leu.</p>
+<p>Para pular para uma posição: <code>fseek(f, 3 * sizeof(registro_t), SEEK_SET);</code> vai direto ao quarto registro, sem ler os anteriores.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Um arquivo binário tem 10 registros de 8 bytes cada. Qual <code>fseek</code> leva ao começo do último?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>fseek(f, 9 * 8, SEEK_SET)</code>, ou seja, posição 72. Os registros são numerados de 0 a 9.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Um arquivo binário gravado num computador pode não ser lido igual em outro, se o tamanho dos tipos ou a ordem dos bytes (<em>endianness</em>) for diferente. Para trocar dados entre máquinas, texto é mais seguro.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva, com suas palavras, quando você usaria texto e quando usaria binário. Dê um exemplo de cada tirado de programas que você usa (jogos, planilhas, fotos).</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li><code>fopen</code> → confere <code>NULL</code> → usa → <code>fclose</code>.</li>
+<li><code>&quot;w&quot;</code> apaga; <code>&quot;a&quot;</code> acrescenta.</li>
+<li>Leia em laço testando o retorno da leitura, não <code>feof</code>.</li>
+<li><code>stdin</code>, <code>stdout</code>, <code>stderr</code> já vêm abertos. Erros vão para <code>stderr</code>.</li>
+<li>Binário: <code>fwrite</code>/<code>fread</code>/<code>fseek</code>; rápido, mas depende da máquina.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="strings-a-fundo.html">← Strings a fundo</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="preprocessador-e-c-avancado.html">Pré-processador e detalhes de C →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

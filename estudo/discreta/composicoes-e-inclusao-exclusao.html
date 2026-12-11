@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Composições e inclusão/exclusão · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/composicoes-e-inclusao-exclusao">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte III. Contagem</p>
+<h1>Composições e inclusão/exclusão</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidade 34 (p. 182 a 191), Teoremas 82 a 87. Exercícios: apêndices A.12 e A.13</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Você tem 10 balas iguais para dividir entre 3 crianças, e cada criança tem que ganhar pelo menos uma. De quantas formas? (Dica: escreva as 10 balas em fila, como 1 + 1 + … + 1.)</p>
+</aside><h2>Passo 1: composições (todo mundo ganha pelo menos 1)</h2>
+<p>Uma <strong>k-composição</strong> de n é uma sequência de k inteiros <strong>positivos</strong> que somam n. Dividir 10 balas entre 3 crianças, cada uma com pelo menos uma, é uma 3-composição de 10, como (2, 5, 3).</p>
+<p>O truque das notas: escreva</p>
+<p>1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = 10</p>
+<p>Há 9 sinais de &quot;+&quot;. Pinte 2 deles de vermelho: eles são as &quot;divisórias&quot; entre as crianças. Por exemplo, pintar o 2º e o 7º dá (2, 5, 3). Cada escolha de divisórias dá uma composição diferente, e vice-versa.</p>
+<p>Logo o número de k-composições de n é <strong>C(n − 1, k − 1)</strong> (Teorema 82).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Então, quantas formas no &quot;Antes de ler, tente&quot;?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>C(9, 2) = 36.</p>
+</details></div><h2>Passo 2: composições fracas (pode ganhar zero)</h2>
+<p>Se uma criança pode ficar sem bala, é uma <strong>k-composição fraca</strong>: inteiros ≥ 0 que somam n.</p>
+<p>Truque: dê uma bala &quot;emprestada&quot; a cada criança antes. Agora são n + k balas e cada uma ganha pelo menos 1: C(n + k − 1, k − 1) (Teorema 84). No fim, cada uma devolve a bala emprestada.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>10 balas iguais para 3 crianças, podendo alguém ficar sem nenhuma. Quantas formas?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>C(12, 2) = 66.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Quantas soluções inteiras não negativas tem x + y + z + w = 6?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>É uma 4-composição fraca de 6: C(6 + 4 − 1, 3) = C(9, 3) = 84.</p>
+</details></div><h2>Passo 3: inclusão/exclusão</h2>
+<p>Para dois conjuntos: |A ∪ B| = |A| + |B| − |A ∩ B|.</p>
+<p>Para três: |A ∪ B ∪ C| = |A| + |B| + |C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C|.</p>
+<p>O padrão: <strong>soma</strong> os conjuntos sozinhos, <strong>subtrai</strong> as interseções de dois, <strong>soma</strong> as de três, <strong>subtrai</strong> as de quatro…</p>
+<p>Por que o &quot;+|A∩B∩C|&quot; no fim? Um elemento que está nos três foi somado 3 vezes e subtraído 3 vezes: sumiu. Precisa ser somado de volta uma vez.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Quantos números de 1 a 100 são divisíveis por 2, 3 ou 5?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><ul>
+<li>Sozinhos: ⌊100/2⌋ + ⌊100/3⌋ + ⌊100/5⌋ = 50 + 33 + 20 = 103.</li>
+<li>De dois: ⌊100/6⌋ + ⌊100/10⌋ + ⌊100/15⌋ = 16 + 10 + 6 = 32.</li>
+<li>De três: ⌊100/30⌋ = 3.</li>
+</ul>
+<p>Total: 103 − 32 + 3 = 74.</p>
+</details></div><h2>Passo 4: juntando as duas ideias</h2>
+<p>Composições <strong>com teto</strong>: 10 balas para 3 crianças, cada uma ganhando <strong>no máximo 4</strong> (pode zero).</p>
+<ol>
+<li>Sem teto: C(12, 2) = 66.</li>
+<li>Seja Aᵢ = &quot;a criança i ganhou 5 ou mais&quot;. Dê 5 balas a ela de cara e distribua as outras 5 livremente: C(5 + 2, 2) = 21. Há 3 crianças: 3·21 = 63.</li>
+<li>Duas crianças com 5 ou mais: dá 5 a cada uma, sobram 0: C(0 + 2, 2) = 1. Há C(3, 2) = 3 pares: 3·1 = 3.</li>
+<li>As três com 5 ou mais: precisaria de 15 balas, impossível: 0.</li>
+</ol>
+<p>Ruins (alguém passou do teto): 63 − 3 + 0 = 60. Boas: 66 − 60 = <strong>6</strong>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 5</div><p>Liste as 6 para conferir.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Com no máximo 4 cada, somando 10: (2,4,4), (4,2,4), (4,4,2), (3,3,4), (3,4,3), (4,3,3). São 6.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Esquecer qual é o &quot;universo&quot;. Na inclusão/exclusão, você conta os <strong>ruins</strong> (a união dos Aᵢ) e subtrai do total. Escreva sempre &quot;total = …; ruins = …; resposta = total − ruins&quot;.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe o diagrama de Venn de três conjuntos e escreva dentro de cada região quantas vezes ela foi contada em cada etapa (somar, subtrair, somar). Veja que no fim toda região fica com 1.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>k-composições de n (partes ≥ 1): C(n − 1, k − 1). &quot;Divisórias entre os +&quot;.</li>
+<li>Fracas (partes ≥ 0): C(n + k − 1, k − 1). &quot;Empreste 1 a cada um&quot;.</li>
+<li>Inclusão/exclusão: soma sozinhos, tira os pares, soma os trios…</li>
+<li>Com teto: total menos os que passaram do teto, por inclusão/exclusão.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="subconjuntos-e-binomiais.html">← Subconjuntos de tamanho fixo e coeficientes binomiais</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="desarranjos-sobrejetoras-particoes.html">Desarranjos, funções sobrejetoras e partições →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

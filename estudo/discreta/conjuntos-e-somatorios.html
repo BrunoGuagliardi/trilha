@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conjuntos, inteiros e somatórios · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/conjuntos-e-somatorios">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte I. Indução</p>
+<h1>Conjuntos, inteiros e somatórios</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidade 3 (p. 8 a 11). Exercícios: apêndice A.2</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Quanto dá 1 + 2 + 3 + … + 100? Tente achar um atalho sem somar um por um.</p>
+</aside><h2>Passo 1: a notação que as notas usam</h2>
+<table>
+<thead>
+<tr>
+<th>Escrito</th>
+<th>Lê-se</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ℕ</td>
+<td>naturais; nas notas, o 0 é natural (repare em &quot;ℕ − {0}&quot; no Teorema 19)</td>
+<td>{0, 1, 2, …}</td>
+</tr>
+<tr>
+<td>ℤ</td>
+<td>inteiros</td>
+<td>{…, −1, 0, 1, …}</td>
+</tr>
+<tr>
+<td>[a..b]</td>
+<td>inteiros de a até b</td>
+<td>[2..5] = {2, 3, 4, 5}</td>
+</tr>
+<tr>
+<td>[n]</td>
+<td>inteiros de 1 até n</td>
+<td>[3] = {1, 2, 3}</td>
+</tr>
+<tr>
+<td>|A|</td>
+<td>quantos elementos A tem</td>
+<td>|[2..5]| = 4</td>
+</tr>
+<tr>
+<td>A ⊆ B</td>
+<td>todo elemento de A está em B</td>
+<td>[2..3] ⊆ [1..5]</td>
+</tr>
+<tr>
+<td>lg x</td>
+<td>logaritmo na base 2</td>
+<td>lg 8 = 3</td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Quantos elementos tem [a..b], com a ≤ b inteiros? Teste com [2..5] antes de responder.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>b − a + 1. Em [2..5]: 5 − 2 + 1 = 4. O &quot;+1&quot; é o erro mais comum (o famoso erro da cerca: 10 metros de cerca com estacas a cada metro precisam de 11 estacas).</p>
+</details></div><h2>Passo 2: o somatório é um laço <code>for</code></h2>
+<pre><code> b
+ ∑ f(i)    =    f(a) + f(a+1) + … + f(b)
+i=a
+</code></pre>
+<p>É exatamente:</p>
+<pre><code class="language-c">soma = 0;
+for (i = a; i &lt;= b; i++)
+    soma += f(i);
+</code></pre>
+<p>Se a &gt; b, o laço não roda e a soma é <strong>0</strong> (soma vazia). O produtório ∏ é o mesmo com multiplicação, e o produtório vazio vale <strong>1</strong>.</p>
+<h2>Passo 3: as três regras de manipulação</h2>
+<ol>
+<li><strong>Constante sai</strong>: ∑ c·f(i) = c · ∑ f(i).</li>
+<li><strong>Soma se separa</strong>: ∑ (f(i) + g(i)) = ∑ f(i) + ∑ g(i).</li>
+<li><strong>Constante somada n vezes</strong>: ∑ᵢ₌₁ⁿ c = n·c.</li>
+</ol>
+<p>E a mudança de índice: ∑ᵢ₌₁ⁿ f(i) = ∑ⱼ₌₀ⁿ⁻¹ f(j + 1) (troque i por j + 1 e ajuste os limites).</p>
+<h2>Passo 4: as duas somas que você precisa saber de cor</h2>
+<p><strong>Progressão aritmética</strong> (o truque de Gauss): escreva a soma de trás para frente embaixo dela mesma.</p>
+<pre><code>S =   1   +   2   + … +   n
+S =   n   + (n−1) + … +   1
+2S = (n+1) + (n+1) + … + (n+1)   = n(n+1)
+</code></pre>
+<p>Logo ∑ᵢ₌₁ⁿ i = n(n + 1)/2.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>E então, quanto dá 1 + 2 + … + 100?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>100 · 101 / 2 = 5050.</p>
+</details></div><p><strong>Progressão geométrica</strong>: para r ≠ 1,</p>
+<p>∑ᵢ₌₀ⁿ rⁱ = (rⁿ⁺¹ − 1)/(r − 1).</p>
+<p>Por quê? Chame a soma de S. Então rS − S tem quase tudo cancelado: sobra rⁿ⁺¹ − 1.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Quanto vale 1 + 2 + 4 + … + 2¹⁰? E o que isso tem a ver com números binários?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>(2¹¹ − 1)/(2 − 1) = 2047. Em binário, 2047 é 11111111111 (onze 1s): somar todas as potências de 2 até 2¹⁰ é ligar os 11 bits. E 2047 + 1 = 2¹¹. Essa conta aparece em árvores binárias e em Arquitetura.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Calcule ∑ᵢ₌₁ⁿ (2i + 1) usando as regras do Passo 3.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>2·∑i + ∑1 = 2 · n(n+1)/2 + n = n² + n + n = n² + 2n. Teste com n = 2: 3 + 5 = 8 e 4 + 4 = 8. Confere.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Mudar o limite inferior muda a soma. ∑ᵢ₌₀ⁿ i e ∑ᵢ₌₁ⁿ i dão o mesmo (o termo i = 0 vale 0), mas ∑ᵢ₌₀ⁿ 2ⁱ e ∑ᵢ₌₁ⁿ 2ⁱ diferem em 1. Sempre confira o primeiro termo.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva o truque de Gauss e o truque da PG com suas palavras, cada um com um desenho ou exemplo pequeno (n = 4) que convença você.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>|[a..b]| = b − a + 1.</li>
+<li>∑ é um <code>for</code>. Soma vazia = 0; produto vazio = 1.</li>
+<li>∑ᵢ₌₁ⁿ i = n(n+1)/2.</li>
+<li>∑ᵢ₌₀ⁿ rⁱ = (rⁿ⁺¹ − 1)/(r − 1), para r ≠ 1.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="logica.html">← Lógica: proposições, implicação e quantificadores</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="aproximacao-assintotica.html">Aproximação assintótica (≈) →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

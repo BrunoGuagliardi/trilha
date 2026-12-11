@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pipeline e hazards · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/pipeline-e-hazards">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · O processador</p>
+<h1>Pipeline e hazards</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, item &quot;pipeline: hazards, exceções e desempenho&quot;. Patterson e Hennessy, Organização e Projeto de Computadores, seções 4.5 a 4.9</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Na lavanderia, com uma lavadora (30 min), uma secadora (30 min) e uma mesa de passar (30 min), quanto tempo levam 4 cestos se você espera um cesto terminar tudo para começar o próximo? E se colocar o segundo na lavadora assim que o primeiro for para a secadora?</p>
+</aside><h2>Passo 1: a ideia da linha de montagem</h2>
+<p>Sequencial: 4 cestos × 90 min = 360 min.</p>
+<p>Em pipeline: o primeiro cesto sai em 90 min, e depois sai um a cada 30 min: 90 + 3·30 = <strong>180 min</strong>.</p>
+<p>Cada cesto continua levando 90 min (a <strong>latência</strong> não muda), mas sai <strong>mais cesto por hora</strong> (a <strong>vazão</strong> aumenta).</p>
+<p>No MIPS, as 5 etapas (IF, ID, EX, MEM, WB) viram 5 estágios. Com o pipeline cheio, termina <strong>uma instrução por ciclo</strong> (CPI ideal = 1), e o ciclo é o do estágio mais lento.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Com 5 estágios de 200 ps cada, quanto tempo levam 1.000 instruções sem nenhum problema?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>A primeira termina em 5·200 = 1.000 ps; as outras 999 saem uma a cada 200 ps: 1.000 + 999·200 = 200.800 ps ≈ 200,8 ns. Sem pipeline (monociclo de 800 ps), seriam 800 ns: quase 4 vezes mais lento.</p>
+</details></div><h2>Passo 2: os três tipos de hazard</h2>
+<p>Um <strong>hazard</strong> é algo que impede a próxima instrução de entrar no ciclo certo.</p>
+<table>
+<thead>
+<tr>
+<th>Hazard</th>
+<th>Causa</th>
+<th>Na lavanderia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estrutural</td>
+<td>duas instruções querem o mesmo recurso ao mesmo tempo</td>
+<td>lavadora e secadora numa máquina só</td>
+</tr>
+<tr>
+<td>De dados</td>
+<td>uma instrução precisa de um resultado que ainda não ficou pronto</td>
+<td>precisa da meia que ainda está secando</td>
+</tr>
+<tr>
+<td>De controle</td>
+<td>um desvio: só se sabe a próxima instrução depois de decidir</td>
+<td>não se sabe qual cesto vem até alguém decidir</td>
+</tr>
+</tbody></table>
+<h2>Passo 3: hazard de dados e encaminhamento</h2>
+<pre><code>add $s0, $t0, $t1
+sub $t2, $s0, $t3     # precisa de $s0, que o add só grava no WB
+</code></pre>
+<p>O <code>sub</code> lê <code>$s0</code> no ID, mas o <code>add</code> só escreve no WB, três estágios depois. Soluções:</p>
+<ul>
+<li><strong>Bolha</strong> (<em>stall</em>): segurar o <code>sub</code> até o valor estar pronto. Funciona, mas perde ciclos.</li>
+<li><strong>Encaminhamento</strong> (<em>forwarding</em>): o resultado sai da ULA no fim do EX; um caminho extra o leva direto para a entrada da ULA da instrução seguinte, sem esperar o WB. Aqui, zero bolhas.</li>
+</ul>
+<p>O caso que o encaminhamento não resolve sozinho: <strong>load seguido de uso</strong>.</p>
+<pre><code>lw  $s0, 0($t1)
+sub $t2, $s0, $t3
+</code></pre>
+<p>O <code>lw</code> só tem o dado no fim do MEM, e o <code>sub</code> precisa dele no começo do EX, um ciclo antes. Uma bolha é inevitável, a menos que o compilador <strong>reordene</strong> as instruções e coloque outra, independente, no meio.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Quantas bolhas no trecho abaixo, com encaminhamento?</p>
+<pre><code>lw  $t0, 0($s0)
+add $t1, $t0, $t0
+lw  $t2, 4($s0)
+add $t3, $t2, $t1
+</code></pre>
+<p>Dá para reordenar para eliminar as bolhas?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Duas: cada <code>add</code> usa o resultado do <code>lw</code> imediatamente anterior. Reordenando, com os dois <code>lw</code> primeiro:</p>
+<pre><code>lw  $t0, 0($s0)
+lw  $t2, 4($s0)
+add $t1, $t0, $t0
+add $t3, $t2, $t1
+</code></pre>
+<p>Agora entre cada <code>lw</code> e seu uso há outra instrução, e o encaminhamento resolve. Zero bolhas. (O segundo <code>add</code> usa <code>$t1</code> do <code>add</code> anterior, que o encaminhamento da ULA cobre.)</p>
+</details></div><h2>Passo 4: hazard de controle e previsão de desvio</h2>
+<p>No <code>beq</code>, a próxima instrução depende da comparação. Esperar custa ciclos em todo desvio (e laços têm desvios o tempo todo). Solução: <strong>prever</strong> (por exemplo, &quot;o desvio que voltou no laço da última vez vai voltar de novo&quot;) e, se errar, descartar as instruções que entraram por engano. Preditores modernos acertam acima de 90% em muitos programas.</p>
+<h2>Passo 5: exceções</h2>
+<p>Uma instrução pode dar erro no meio do pipeline (overflow, instrução inválida, falta de página). O processador precisa descartar as instruções que vieram depois, salvar o endereço da que falhou e desviar para o tratador do sistema operacional, como se as instruções tivessem executado uma de cada vez. Isso se chama <strong>exceção precisa</strong>.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Pipeline não diminui o tempo de <strong>uma</strong> instrução; diminui o tempo do <strong>programa</strong>, aumentando a vazão. E mais estágios não é sempre melhor: mais estágios significam mais registradores entre estágios e hazards mais caros.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe o diagrama de pipeline (instruções nas linhas, ciclos nas colunas, as siglas IF ID EX MEM WB em diagonal) para o trecho com <code>lw</code> seguido de <code>sub</code>, e marque a bolha.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Pipeline: sobrepõe instruções; latência igual, vazão maior; CPI ideal 1.</li>
+<li>Hazards: estrutural, de dados, de controle.</li>
+<li>Dados: encaminhamento; <em>load-use</em> precisa de 1 bolha ou reordenação.</li>
+<li>Controle: previsão de desvio.</li>
+<li>Exceções precisas: tudo parece ter executado em ordem.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="desempenho.html">← Avaliação de desempenho e lei de Amdahl</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<a class="prox" href="superescalar-e-energia.html">Superescalar, alto desempenho e energia →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

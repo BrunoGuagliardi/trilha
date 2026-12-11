@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pré-processador e detalhes de C · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/preprocessador-e-c-avancado">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Preparo para Programação 2</p>
+<h1>Pré-processador e detalhes de C</h1>
+<p class="material"><strong>No material:</strong> Ficha de Prog 2 (CI1002), itens &quot;preprocessador C&quot; e &quot;aspectos avançados da linguagem C&quot;. Kernighan e Ritchie, seção 4.11 e cap. 6</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>O que imprime?</p>
+<pre><code class="language-c">#define DOBRO(x) x * 2
+printf(&quot;%d\n&quot;, DOBRO(3 + 1));
+</code></pre>
+<p>Faça a conta no papel antes de ler.</p>
+</aside><h2>Passo 1: o pré-processador é um &quot;localizar e substituir&quot;</h2>
+<p>Antes de compilar, o pré-processador lê as linhas que começam com <code>#</code> e <strong>edita o texto</strong>:</p>
+<ul>
+<li><code>#include &quot;x.h&quot;</code> cola o conteúdo de <code>x.h</code> ali.</li>
+<li><code>#define TAM 100</code> troca toda ocorrência de <code>TAM</code> por <code>100</code>.</li>
+</ul>
+<p>Ele não entende C. Só troca texto. Dá para ver o resultado com <code>gcc -E arquivo.c</code>.</p>
+<h2>Passo 2: macros com parâmetro e a armadilha dos parênteses</h2>
+<p><code>DOBRO(3 + 1)</code> vira, letra por letra, <code>3 + 1 * 2</code>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Então quanto dá o programa do &quot;Antes de ler, tente&quot;?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>5</code>, e não 8. A multiplicação vem antes: <code>3 + (1 * 2)</code>. A correção é pôr parênteses em tudo: <code>#define DOBRO(x) ((x) * 2)</code>.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Macro com argumento que tem efeito colateral: <code>#define QUAD(x) ((x) * (x))</code> com <code>QUAD(i++)</code> vira <code>((i++) * (i++))</code>, que incrementa <code>i</code> duas vezes (e é comportamento indefinido). Para cálculos, prefira uma função.</p>
+</aside><h2>Passo 3: compilação condicional</h2>
+<pre><code class="language-c">#ifdef DEBUG
+    fprintf(stderr, &quot;x = %d\n&quot;, x);
+#endif
+</code></pre>
+<p>Esse <code>fprintf</code> só existe se <code>DEBUG</code> estiver definido. Dá para definir na linha de comando: <code>gcc -DDEBUG prog.c</code>. Assim você liga e desliga mensagens de depuração sem apagar código.</p>
+<p>A <strong>guarda de inclusão</strong> (<code>#ifndef X_H / #define X_H / #endif</code>) da página de módulos é o mesmo mecanismo.</p>
+<h2>Passo 4: <code>static</code>, em dois sentidos</h2>
+<ol>
+<li><strong>Variável local <code>static</code></strong>: guarda o valor entre chamadas.</li>
+</ol>
+<pre><code class="language-c">int proximo_id(void)
+{
+    static int id = 0;   /* inicializada uma vez só */
+    id++;
+    return id;
+}
+</code></pre>
+<ol start="2">
+<li><strong>Função ou variável global <code>static</code></strong>: só é visível <strong>dentro do arquivo</strong> <code>.c</code>. É o jeito de C esconder funções auxiliares de um módulo (como <code>private</code> em outras linguagens).</li>
+</ol>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Chamando <code>proximo_id()</code> três vezes, quais valores saem? E se tirar o <code>static</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Com <code>static</code>: 1, 2, 3. Sem <code>static</code>: 1, 1, 1, porque <code>id</code> nasceria de novo (valendo 0) a cada chamada.</p>
+</details></div><h2>Passo 5: <code>enum</code> e <code>union</code></h2>
+<p><code>enum</code> dá nomes a números:</p>
+<pre><code class="language-c">enum cor { VERMELHO, VERDE, AZUL };   /* valem 0, 1, 2 */
+enum cor c = VERDE;
+</code></pre>
+<p><code>union</code> guarda campos diferentes <strong>no mesmo lugar</strong> da memória: só um vale por vez. É usado para economizar memória ou reinterpretar bytes. Raro no dia a dia, mas aparece.</p>
+<h2>Passo 6: operadores de bits</h2>
+<p>Muito usados em Prog 2 e em Arquitetura:</p>
+<table>
+<thead>
+<tr>
+<th>Operador</th>
+<th>Faz</th>
+<th>Exemplo (com 8 bits)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>a &amp; b</code></td>
+<td>E bit a bit</td>
+<td><code>1100 &amp; 1010 = 1000</code></td>
+</tr>
+<tr>
+<td><code>a | b</code></td>
+<td>OU bit a bit</td>
+<td><code>1100 | 1010 = 1110</code></td>
+</tr>
+<tr>
+<td><code>a ^ b</code></td>
+<td>OU exclusivo</td>
+<td><code>1100 ^ 1010 = 0110</code></td>
+</tr>
+<tr>
+<td><code>~a</code></td>
+<td>inverte todos os bits</td>
+<td><code>~00001111 = 11110000</code></td>
+</tr>
+<tr>
+<td><code>a &lt;&lt; k</code></td>
+<td>empurra <code>k</code> bits para a esquerda (multiplica por 2ᵏ)</td>
+<td><code>3 &lt;&lt; 2 = 12</code></td>
+</tr>
+<tr>
+<td><code>a &gt;&gt; k</code></td>
+<td>empurra para a direita (divide por 2ᵏ, para não negativos)</td>
+<td><code>12 &gt;&gt; 2 = 3</code></td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Como testar se o bit 3 (contando do 0, da direita) de <code>x</code> está ligado?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>if (x &amp; (1 &lt;&lt; 3))</code>. O <code>1 &lt;&lt; 3</code> é <code>00001000</code>; o <code>&amp;</code> zera todos os bits de <code>x</code> menos o 3. Se sobrar algo diferente de zero, o bit estava ligado.</p>
+</details></div><h2>Passo 7: ponteiro para função</h2>
+<p>Uma função também tem endereço. Isso permite passar &quot;o que fazer&quot; como parâmetro. O exemplo clássico é o <code>qsort</code> da biblioteca:</p>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int compara(const void *a, const void *b)
+{
+    int x = *(const int *) a, y = *(const int *) b;
+    return (x &gt; y) - (x &lt; y);   /* negativo, 0 ou positivo */
+}
+
+int v[5] = {4, 1, 3, 5, 2};
+qsort(v, 5, sizeof(int), compara);   /* v vira 1 2 3 4 5 */
+</code></pre>
+<p>O <code>qsort</code> não sabe comparar nada sozinho: ele chama a sua <code>compara</code> toda vez que precisa decidir quem vem antes.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 4</div><p>O que mudar em <code>compara</code> para ordenar do maior para o menor?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Inverter o sinal do resultado: <code>return (x &lt; y) - (x &gt; y);</code>. (Evite <code>return y - x;</code>: com números muito grandes, a subtração pode transbordar.)</p>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva três usos diferentes da palavra <code>static</code> que você viu aqui, cada um com um exemplo de uma linha e uma frase sua dizendo o que muda.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>O pré-processador troca texto. Macro: parênteses em tudo, ou use função.</li>
+<li><code>#ifdef DEBUG</code> liga e desliga código na compilação.</li>
+<li><code>static</code> local guarda valor; <code>static</code> global esconde do resto do programa.</li>
+<li><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code> mexem em bits.</li>
+<li>Ponteiro para função: passar &quot;o que fazer&quot; (ex.: <code>qsort</code>).</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="arquivos.html">← Arquivos</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="ponteiros-avancados.html">Ponteiros avançados e matrizes dinâmicas →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

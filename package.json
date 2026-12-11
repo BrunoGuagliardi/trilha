@@ -1,0 +1,11 @@
+{
+  "name": "trilha",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "estudo": "node ferramentas/estudo.mjs"
+  },
+  "devDependencies": {
+    "marked": "^18.0.0"
+  }
+}

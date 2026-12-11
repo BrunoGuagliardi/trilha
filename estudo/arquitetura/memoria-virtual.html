@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Memória virtual · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/memoria-virtual">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · Memória e E/S</p>
+<h1>Memória virtual</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, item &quot;memória virtual&quot;. Patterson e Hennessy, Organização e Projeto de Computadores, seção 5.7</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Dois programas rodando ao mesmo tempo imprimem o endereço de uma variável com <code>printf(&quot;%p&quot;)</code>, e às vezes aparece <strong>o mesmo endereço</strong> nos dois. Como os dois podem usar o mesmo endereço sem um estragar a variável do outro?</p>
+</aside><h2>Passo 1: cada programa vê sua própria memória</h2>
+<p>Com memória virtual, os endereços que o programa usa são <strong>virtuais</strong>. O hardware, com ajuda do sistema operacional, traduz cada um para um endereço <strong>físico</strong> na RAM. Dois programas podem usar o mesmo endereço virtual, que é traduzido para lugares físicos diferentes.</p>
+<p>Isso dá três coisas:</p>
+<ol>
+<li><strong>Proteção</strong>: um programa não alcança a memória do outro.</li>
+<li><strong>Ilusão de memória grande</strong>: partes pouco usadas podem ficar no disco.</li>
+<li><strong>Simplicidade</strong>: todo programa pode ser compilado como se começasse no mesmo endereço.</li>
+</ol>
+<h2>Passo 2: páginas</h2>
+<p>A memória é dividida em <strong>páginas</strong> de tamanho fixo (4 KB é comum). O endereço virtual se divide em:</p>
+<table>
+<thead>
+<tr>
+<th>Número da página virtual</th>
+<th>Deslocamento na página</th>
+</tr>
+</thead>
+</table>
+<p>A <strong>tabela de páginas</strong> (uma por processo, mantida pelo sistema operacional) diz, para cada página virtual, em qual página física ela está, ou que ela está no disco. O deslocamento passa direto, sem tradução.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Endereços virtuais de 32 bits e páginas de 4 KB. Quantos bits de deslocamento? Quantas páginas virtuais um processo pode ter?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>4 KB = 2¹² bytes → 12 bits de deslocamento. Sobram 20 bits para o número da página: 2²⁰ ≈ 1 milhão de páginas virtuais.</p>
+</details></div><h2>Passo 3: falta de página</h2>
+<p>Se a página não está na RAM, acontece uma <strong>falta de página</strong> (<em>page fault</em>), que é uma exceção:</p>
+<ol>
+<li>O sistema operacional escolhe uma página física para liberar (se a escolhida estiver suja, grava no disco).</li>
+<li>Traz a página pedida do disco.</li>
+<li>Atualiza a tabela de páginas.</li>
+<li>Reexecuta a instrução que falhou.</li>
+</ol>
+<p>Ir ao disco custa <strong>milhões</strong> de ciclos. Por isso as páginas são grandes, a colocação é totalmente associativa (qualquer página virtual em qualquer física), a escrita é <em>write-back</em>, e o algoritmo de substituição se aproxima do LRU.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Por que a memória virtual usa <em>write-back</em> e não <em>write-through</em>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Porque escrever no disco a cada <code>sw</code> seria lentíssimo (milhões de ciclos por escrita). Com <em>write-back</em>, a página só vai para o disco quando sai da RAM, e só se estiver suja.</p>
+</details></div><h2>Passo 4: a TLB</h2>
+<p>Consultar a tabela de páginas na memória a cada acesso dobraria o tempo de toda leitura (um acesso para traduzir, outro para o dado). A solução é uma cache pequena e rápida só de traduções: a <strong>TLB</strong> (<em>translation lookaside buffer</em>). Pela localidade, ela acerta na grande maioria das vezes.</p>
+<p>Ordem de um acesso típico: endereço virtual → TLB → (se falhar, tabela de páginas) → endereço físico → cache → (se falhar, memória).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>O que acontece quando um programa acessa um endereço que não pertence a ele (por exemplo, um ponteiro <code>NULL</code>)?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>A tradução falha: a tabela de páginas marca aquela página como inválida para o processo. O hardware gera uma exceção, e o sistema operacional encerra o programa. No Linux, é o famoso <em><strong>segmentation fault</strong></em> de Prog 1. Agora você sabe de onde ele vem.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Confundir cache com memória virtual. As duas usam a mesma ideia (guardar o que vai ser usado num nível mais rápido), mas a cache é toda em hardware e fica entre o processador e a RAM; a memória virtual tem o sistema operacional no meio e fica entre a RAM e o disco.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe o caminho de um acesso à memória: processador → TLB → tabela de páginas → cache → RAM → disco, marcando com uma cor o caminho rápido (tudo acerta) e com outra o caminho lento (falta de página).</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Endereço virtual → físico, página a página; deslocamento passa direto.</li>
+<li>Proteção, ilusão de memória grande e simplicidade.</li>
+<li>Falta de página: exceção, o sistema operacional traz do disco.</li>
+<li>TLB: cache de traduções.</li>
+<li><em>Segmentation fault</em> = acesso a página inválida.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="hierarquia-de-memoria-e-cache.html">← Hierarquia de memória e cache</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<span></span>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

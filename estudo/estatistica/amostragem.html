@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Amostragem · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="estatistica/amostragem">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Introdução à Estatística</a></nav>
+<main>
+<article>
+<p class="materia-tag">Introdução à Estatística · II. Amostragem</p>
+<h1>Amostragem</h1>
+<p class="material"><strong>No material:</strong> Ficha CE009, item II (amostragem probabilística). Bussab e Morettin, cap. 10</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Para saber o que os estudantes da UFPR acham do RU, você entrevista as 200 primeiras pessoas da fila do RU num dia. Qual é o problema dessa amostra?</p>
+</aside><h2>Passo 1: população e amostra</h2>
+<ul>
+<li><strong>População</strong>: todos os elementos sobre os quais você quer concluir algo (todos os estudantes da UFPR).</li>
+<li><strong>Amostra</strong>: a parte que você de fato observa.</li>
+<li><strong>Parâmetro</strong>: um número da população (a proporção verdadeira de quem gosta do RU, p). Em geral, desconhecido.</li>
+<li><strong>Estatística</strong>: um número calculado da amostra (a proporção na amostra, p̂). Usada para estimar o parâmetro.</li>
+</ul>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>E o problema da fila do RU?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Quem está na fila já escolheu comer no RU. Quem não gosta e nunca vai não tem chance de ser entrevistado. A amostra é <strong>viciada</strong> (tem viés de seleção): tende a superestimar quem gosta. Aumentar para 2.000 pessoas da fila não resolve: o viés continua.</p>
+</details></div><h2>Passo 2: amostragem probabilística</h2>
+<p>Uma amostra é <strong>probabilística</strong> quando todo elemento da população tem uma chance <strong>conhecida</strong> (e não nula) de entrar. Só assim dá para medir o erro com as ferramentas de inferência (páginas de estimação e testes).</p>
+<table>
+<thead>
+<tr>
+<th>Técnica</th>
+<th>Como</th>
+<th>Quando é boa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Aleatória simples</td>
+<td>sorteia n da lista completa, todos com a mesma chance</td>
+<td>há uma lista de todos</td>
+</tr>
+<tr>
+<td>Sistemática</td>
+<td>sorteia um começo e pega um a cada k</td>
+<td>lista longa sem padrão periódico</td>
+</tr>
+<tr>
+<td>Estratificada</td>
+<td>divide em grupos (estratos) e sorteia dentro de cada um</td>
+<td>grupos muito diferentes entre si (ex.: cursos)</td>
+</tr>
+<tr>
+<td>Por conglomerados</td>
+<td>sorteia grupos inteiros (turmas, quarteirões) e observa todos dentro</td>
+<td>não há lista de pessoas, mas há de grupos</td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Você quer estimar a média de horas de estudo por semana na UFPR e sabe que ela varia muito entre cursos. Que técnica escolheria e por quê?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Estratificada por curso (ou por setor): sorteia alunos dentro de cada curso, em número proporcional ao tamanho do curso. Assim nenhum curso fica de fora por azar, e a estimativa fica mais precisa do que a aleatória simples com o mesmo n.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Qual é a diferença entre estratos e conglomerados?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Nos <strong>estratos</strong>, você sorteia <strong>dentro de todos</strong> os grupos (todo grupo aparece). Nos <strong>conglomerados</strong>, você sorteia <strong>alguns grupos</strong> e observa tudo dentro deles (grupos não sorteados ficam de fora). Estratos funcionam melhor quando os grupos são diferentes entre si; conglomerados, quando cada grupo é parecido com a população inteira e é mais barato ir a poucos lugares.</p>
+</details></div><h2>Passo 3: amostras não probabilísticas</h2>
+<p>Questionário de Instagram, &quot;quem quiser responder&quot;, entrevistar quem passa na rua: são amostras de <strong>conveniência</strong> ou <strong>voluntárias</strong>. Podem servir para explorar uma ideia, mas não permitem calcular margem de erro, porque ninguém sabe a chance de cada pessoa ter respondido.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Amostra grande não corrige amostra viciada. Um exemplo histórico muito citado: em 1936, a revista Literary Digest recebeu cerca de 2,4 milhões de respostas e previu a derrota de Roosevelt, que venceu com folga. A lista de contatos e quem decidiu responder eram viciados.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva uma pesquisa que você gostaria de fazer (sobre a turma, a família, um jogo) e diga qual técnica de amostragem usaria e qual viés você mais teria medo de ter.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Parâmetro (população, desconhecido) × estatística (amostra, calculada).</li>
+<li>Probabilística: chance conhecida para todos. Só assim há margem de erro.</li>
+<li>Aleatória simples, sistemática, estratificada, conglomerados.</li>
+<li>Viés não diminui com n maior.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="medidas-de-posicao-e-dispersao.html">← Média, mediana, variância e boxplot</a>
+<a class="cima" href="index.html">Introdução à Estatística</a>
+<a class="prox" href="probabilidade.html">Probabilidade: regras, condicional e Bayes →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

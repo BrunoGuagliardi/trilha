@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sequências, funções e permutações · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/sequencias-funcoes-permutacoes">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte III. Contagem</p>
+<h1>Sequências, funções e permutações</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 29 a 32 (p. 143 a 170), Teoremas 59 a 74. Exercícios: apêndices A.9 e A.10</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Quantas senhas de 4 dígitos existem? E quantas de 4 dígitos <strong>sem repetir</strong> nenhum? Qual é a diferença no raciocínio?</p>
+</aside><h2>Passo 1: sequências com repetição</h2>
+<p>Uma sequência de tamanho k com elementos de um conjunto de n elementos: cada uma das k posições tem n opções, independentes. Pelo produto:</p>
+<p><strong>nᵏ</strong> sequências.</p>
+<p>Senhas de 4 dígitos: 10⁴ = 10.000. Palavras de 8 bits: 2⁸ = 256.</p>
+<h2>Passo 2: é o mesmo que contar funções</h2>
+<p>Uma sequência de tamanho k com elementos de B <strong>é</strong> uma função de [k] em B: a posição i vai para o elemento na posição i. Então o número de funções de A em B é |B|^|A|.</p>
+<p>E os subconjuntos de A? Cada subconjunto é uma função de A em {0, 1} (&quot;está&quot; ou &quot;não está&quot;). Logo A tem 2^|A| subconjuntos (Teorema 62).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Quantas funções existem de um conjunto de 3 elementos em um de 5? E de um de 5 em um de 3?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>5³ = 125 e 3⁵ = 243. A base é o <strong>contradomínio</strong> (para onde vai), e o expoente é o <strong>domínio</strong> (de onde vem).</p>
+</details></div><h2>Passo 3: sem repetição (funções injetoras, arranjos)</h2>
+<p>Sequências de tamanho k <strong>sem repetir</strong> elementos, de um conjunto de n:</p>
+<p>n·(n − 1)·(n − 2)·…·(n − k + 1) = n!/(n − k)!</p>
+<p>A primeira posição tem n opções, a segunda n − 1 (não pode repetir a primeira), e assim por diante. Isso também conta as funções <strong>injetoras</strong> de [k] em [n] (Teorema 67).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Então, quantas senhas de 4 dígitos sem repetição?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>10·9·8·7 = 5040.</p>
+</details></div><h2>Passo 4: permutações</h2>
+<p>Uma <strong>permutação</strong> de n elementos é uma sequência de tamanho n sem repetição, ou seja, uma ordem para todos eles: n! permutações.</p>
+<table>
+<thead>
+<tr>
+<th>n</th>
+<th>n!</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3</td>
+<td>6</td>
+</tr>
+<tr>
+<td>5</td>
+<td>120</td>
+</tr>
+<tr>
+<td>10</td>
+<td>3.628.800</td>
+</tr>
+<tr>
+<td>20</td>
+<td>≈ 2,4·10¹⁸</td>
+</tr>
+</tbody></table>
+<h2>Passo 5: permutações circulares</h2>
+<p>De quantas formas n pessoas sentam numa mesa redonda, se só importa quem está à esquerda e à direita de cada um (girar a mesa não muda nada)?</p>
+<p>Cada arranjo circular corresponde a <strong>n</strong> permutações em fila (uma para cada ponto de &quot;corte&quot; da roda). Logo:</p>
+<p>n!/n = <strong>(n − 1)!</strong> (Teorema 74).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>5 amigos numa mesa redonda: quantos arranjos? E se, além de girar, virar a mesa (espelhar) também não mudar nada?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>4! = 24. Se espelhar também conta como igual, cada arranjo foi contado 2 vezes (ele e o espelho), então 24/2 = 12 (para n ≥ 3).</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Quantas &quot;palavras&quot; (sequências de letras, com ou sem sentido) de 3 letras distintas dá para formar com as letras de COMPUTA?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>COMPUTA tem 7 letras distintas. 7·6·5 = 210.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Confundir nᵏ (com repetição) com n!/(n − k)! (sem repetição). Pergunte sempre: depois de usar um elemento, ele pode aparecer de novo?</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Faça uma tabela &quot;pode repetir? / a ordem importa?&quot; com 4 casas. Preencha as duas da linha &quot;a ordem importa&quot; com as fórmulas desta página e um exemplo seu. Deixe a linha &quot;a ordem não importa&quot; para a próxima página.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Sequências de tamanho k de n elementos: nᵏ (= funções [k] → [n]).</li>
+<li>Sem repetição: n!/(n − k)! (= funções injetoras).</li>
+<li>Permutações: n!. Circulares: (n − 1)!.</li>
+<li>Subconjuntos de A: 2^|A|.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="fundamentos-de-contagem.html">← Fundamentos de contagem: bijeção, soma e produto</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="subconjuntos-e-binomiais.html">Subconjuntos de tamanho fixo e coeficientes binomiais →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

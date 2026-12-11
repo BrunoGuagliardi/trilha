@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portas lógicas e circuitos, em uma página · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/portas-logicas-e-circuitos">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · Representação e aritmética</p>
+<h1>Portas lógicas e circuitos, em uma página</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, item &quot;sistemas digitais e processadores&quot; (revisão de CI1210, Projetos Digitais). Patterson e Hennessy, apêndice A (ou B, conforme a edição)</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Como uma máquina feita só de &quot;ligado&quot; e &quot;desligado&quot; consegue <strong>somar</strong> dois números? Pense em somar dois bits: quais são os 4 casos?</p>
+</aside><h2>Passo 1: as portas</h2>
+<table>
+<thead>
+<tr>
+<th>Porta</th>
+<th>Saída é 1 quando</th>
+<th>Em C</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E (AND)</td>
+<td>as duas entradas são 1</td>
+<td><code>a &amp; b</code></td>
+</tr>
+<tr>
+<td>OU (OR)</td>
+<td>pelo menos uma é 1</td>
+<td><code>a | b</code></td>
+</tr>
+<tr>
+<td>NÃO (NOT)</td>
+<td>a entrada é 0</td>
+<td><code>~a</code> (num bit)</td>
+</tr>
+<tr>
+<td>OU exclusivo (XOR)</td>
+<td>as entradas são diferentes</td>
+<td><code>a ^ b</code></td>
+</tr>
+</tbody></table>
+<p>Com E, OU e NÃO dá para montar <strong>qualquer</strong> função lógica: escreva a tabela-verdade e, para cada linha com saída 1, faça um E das entradas (negando as que valem 0); depois junte as linhas com OU.</p>
+<h2>Passo 2: o meio-somador</h2>
+<p>Somar dois bits a e b:</p>
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>soma</th>
+<th>vai-um</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>Olhe as colunas: soma = a XOR b; vai-um = a AND b. Duas portas.</p>
+<h2>Passo 3: o somador completo e o somador de n bits</h2>
+<p>Para somar números de vários bits, cada posição recebe também o vai-um da posição anterior (cᵢₙ):</p>
+<ul>
+<li>soma = a XOR b XOR cᵢₙ</li>
+<li>vai-um = (a AND b) OR (cᵢₙ AND (a XOR b))</li>
+</ul>
+<p>Encadeando 32 desses, um ao lado do outro, sai um somador de 32 bits (<em>ripple carry</em>). O vai-um &quot;anda&quot; da direita para a esquerda, e por isso é lento: somadores reais usam <em>carry lookahead</em>, que calcula os vai-uns antecipadamente.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Faça a soma 0110 + 0011 bit a bit, da direita para a esquerda, anotando o vai-um de cada coluna.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><ul>
+<li>Coluna 0: 0 + 1 + 0 = 1, vai 0.</li>
+<li>Coluna 1: 1 + 1 + 0 = 0, vai 1.</li>
+<li>Coluna 2: 1 + 0 + 1 = 0, vai 1.</li>
+<li>Coluna 3: 0 + 0 + 1 = 1, vai 0.</li>
+</ul>
+<p>Resultado: 1001 (6 + 3 = 9).</p>
+</details></div><h2>Passo 4: o multiplexador</h2>
+<p>Um <strong>multiplexador</strong> (MUX) escolhe uma entre várias entradas, de acordo com um sinal de seleção. MUX de 2 entradas: saída = (NÃO s AND a) OR (s AND b). Se s = 0, sai a; se s = 1, sai b.</p>
+<p>O processador está cheio de MUX: &quot;o segundo operando da ULA vem de um registrador ou da constante da instrução?&quot; é um MUX.</p>
+<h2>Passo 5: circuitos com memória</h2>
+<p>Os circuitos acima são <strong>combinacionais</strong>: a saída depende só das entradas de agora. Para <strong>guardar</strong> um bit, é preciso realimentação: um <em>flip-flop</em> guarda um bit e só muda na borda do <strong>relógio</strong> (<em>clock</em>). Vários <em>flip-flops</em> lado a lado formam um <strong>registrador</strong>.</p>
+<p>O relógio dá o ritmo: a cada ciclo, os registradores capturam os resultados dos circuitos combinacionais. Um processador de 3 GHz tem 3 bilhões de ciclos por segundo, ou seja, um ciclo a cada ≈ 0,33 ns.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Por que o ciclo de relógio não pode ser mais curto do que o tempo que o circuito combinacional mais lento leva para responder?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Porque o registrador captura o valor na borda do relógio. Se o circuito ainda não terminou de calcular, o registrador guarda um valor errado (intermediário). O caminho mais lento (o <strong>caminho crítico</strong>) define o ciclo mínimo. Essa ideia volta no processador monociclo e no pipeline.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Confundir o E lógico de C (<code>&amp;&amp;</code>, que trata o número inteiro como verdadeiro ou falso) com o E bit a bit (<code>&amp;</code>, que opera em cada bit). <code>2 &amp;&amp; 1</code> dá 1; <code>2 &amp; 1</code> dá 0.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe o meio-somador com uma porta XOR e uma AND, e escreva a tabela-verdade ao lado. Depois desenhe um MUX como uma &quot;chave&quot; que escolhe entre duas entradas.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>E, OU, NÃO montam qualquer função. XOR = &quot;diferentes&quot;.</li>
+<li>Meio-somador: soma = XOR, vai-um = AND. Encadeie somadores completos para n bits.</li>
+<li>MUX escolhe uma entrada com um sinal de seleção.</li>
+<li><em>Flip-flops</em> guardam bits; o relógio dita quando. O caminho crítico limita o relógio.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="binario-e-complemento-de-dois.html">← Binário, hexadecimal e complemento de dois</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<a class="prox" href="ponto-flutuante.html">Ponto flutuante (IEEE 754) →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

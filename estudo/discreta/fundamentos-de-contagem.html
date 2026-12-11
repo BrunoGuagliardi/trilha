@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fundamentos de contagem: bijeção, soma e produto · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/fundamentos-de-contagem">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte III. Contagem</p>
+<h1>Fundamentos de contagem: bijeção, soma e produto</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 27 e 28 (p. 133 a 142), Teoremas 44 a 56. Exercícios: apêndices A.7 e A.8</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Quantos divisores positivos tem 72? Tente achar um jeito de contar sem listar todos.</p>
+</aside><h2>Passo 1: contar é fazer bijeção</h2>
+<p>Contar um conjunto A é achar uma <strong>bijeção</strong> (correspondência um-para-um, sem sobrar nem repetir) entre A e [n] = {1, …, n}. Aí |A| = n.</p>
+<p>A ideia mais útil da Parte III inteira: para contar algo difícil, ache uma bijeção com algo <strong>fácil</strong> de contar.</p>
+<p>Exemplo: quantos subconjuntos tem {a, b, c}? Cada subconjunto corresponde a uma sequência de 3 bits (a está? b está? c está?): {a, c} ↔ 101. Há 2³ = 8 sequências, logo 8 subconjuntos.</p>
+<h2>Passo 2: princípio da soma</h2>
+<p>Se A e B são <strong>disjuntos</strong> (não têm elemento em comum), |A ∪ B| = |A| + |B| (Teorema 47).</p>
+<p>&quot;Ou isto ou aquilo, sem sobreposição: some.&quot;</p>
+<p>Se <strong>não</strong> são disjuntos: |A ∪ B| = |A| + |B| − |A ∩ B|. (Os do meio foram contados duas vezes.)</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Quantos números de 1 a 100 são múltiplos de 2 ou de 3?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Múltiplos de 2: ⌊100/2⌋ = 50. De 3: ⌊100/3⌋ = 33. De ambos (múltiplos de 6): ⌊100/6⌋ = 16. Total: 50 + 33 − 16 = 67.</p>
+</details></div><h2>Passo 3: princípio do produto</h2>
+<p>|A × B| = |A|·|B| (Teorema 54). O produto cartesiano A × B é o conjunto dos pares (a, b).</p>
+<p>&quot;Escolha uma coisa <strong>e depois</strong> outra, independentes: multiplique.&quot;</p>
+<p>Exemplo: 3 camisas e 4 calças dão 3·4 = 12 combinações.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>E os divisores de 72, do &quot;Antes de ler, tente&quot;?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>72 = 2³·3². Todo divisor é 2ᵃ·3ᵇ com a ∈ {0, 1, 2, 3} e b ∈ {0, 1, 2}. Escolher a (4 opções) e b (3 opções): 4·3 = 12 divisores. Em geral, se n = p₁^e₁·…·pₖ^eₖ, o número de divisores é (e₁+1)·…·(eₖ+1) (Teorema 56).</p>
+</details></div><h2>Passo 4: casa dos pombos</h2>
+<p>Se você põe mais de n pombos em n casas, alguma casa fica com <strong>pelo menos dois</strong>. Versão geral: com m pombos em n casas, alguma casa tem pelo menos ⌈m/n⌉.</p>
+<p>Parece óbvio, mas resolve problemas que parecem difíceis.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Numa turma de 40 alunos, é garantido que pelo menos quantos fazem aniversário no mesmo mês?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>⌈40/12⌉ = 4. Se cada mês tivesse no máximo 3, seriam no máximo 36 alunos.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Prove que, escolhendo 6 números quaisquer de [1..10], dois deles somam 11.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Faça 5 &quot;casas&quot;: {1,10}, {2,9}, {3,8}, {4,7}, {5,6}. Cada número está em exatamente uma casa, e cada casa soma 11. Com 6 números em 5 casas, alguma casa recebe dois: esses dois somam 11.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Usar o produto quando as escolhas <strong>não</strong> são independentes ou quando a ordem não importa. &quot;Escolher 2 pessoas de 5&quot; não é 5·4 = 20: isso conta (Ana, Bia) e (Bia, Ana) como diferentes. O certo é 20/2 = 10. Isso é coeficiente binomial, duas páginas adiante.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva com suas palavras quando somar e quando multiplicar, com um exemplo seu de cada (roupas, cardápio, senhas…).</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Contar = achar bijeção com algo conhecido.</li>
+<li>Disjuntos: soma. Com sobreposição: soma e tira a interseção.</li>
+<li>Escolhas independentes em sequência: produto.</li>
+<li>Casa dos pombos: m pombos em n casas ⇒ alguma com ≥ ⌈m/n⌉.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="somatorios-e-aplicacoes.html">← Somatórios por recorrência e aplicações</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="sequencias-funcoes-permutacoes.html">Sequências, funções e permutações →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

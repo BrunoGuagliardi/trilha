@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bibliotecas e o projeto final · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/bibliotecas-e-projeto">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Preparo para Programação 2</p>
+<h1>Bibliotecas e o projeto final</h1>
+<p class="material"><strong>No material:</strong> Ficha de Prog 2 (CI1002), itens &quot;construção de bibliotecas&quot; e &quot;projeto final&quot;. Slide 70 de Prog 1 (ligação estática e dinâmica)</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Quando você compila com <code>-lm</code>, de onde vem o código do <code>sqrt</code>? Você nunca escreveu esse código.</p>
+</aside><h2>Passo 1: biblioteca é um pacote de <code>.o</code></h2>
+<p>Uma biblioteca junta vários arquivos objeto prontos, mais os <code>.h</code> que dizem o que tem dentro. O <code>-lm</code> manda o ligador procurar a biblioteca <code>libm</code> (o <code>lib</code> e a extensão ficam implícitos).</p>
+<p>Há dois tipos (slide 70):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Estática (<code>.a</code>)</th>
+<th>Dinâmica (<code>.so</code> no Linux, <code>.dll</code> no Windows)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quando entra no programa</td>
+<td>na ligação: o código é <strong>copiado</strong> para dentro do executável</td>
+<td>na hora de rodar: o sistema carrega e liga</td>
+</tr>
+<tr>
+<td>Executável</td>
+<td>maior, mas independente</td>
+<td>menor, mas precisa da biblioteca instalada</td>
+</tr>
+<tr>
+<td>Corrigir um bug na biblioteca</td>
+<td>recompilar todos os programas</td>
+<td>trocar só o <code>.so</code></td>
+</tr>
+</tbody></table>
+<h2>Passo 2: criar uma biblioteca estática</h2>
+<p>Com os arquivos <code>pilha.c</code>, <code>fila.c</code> e os <code>.h</code> deles:</p>
+<pre><code>gcc -Wall -c pilha.c fila.c                → pilha.o fila.o
+ar rcs libestruturas.a pilha.o fila.o      → libestruturas.a
+gcc main.c -L. -lestruturas -o main
+</code></pre>
+<ul>
+<li><code>ar rcs</code> empacota os <code>.o</code> (o <code>ar</code> é um &quot;zip&quot; bem simples).</li>
+<li><code>-L.</code> diz &quot;procure bibliotecas também nesta pasta&quot;.</li>
+<li><code>-lestruturas</code> acha <code>libestruturas.a</code>.</li>
+</ul>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Por que a ordem importa em <code>gcc main.c -lestruturas</code> versus <code>gcc -lestruturas main.c</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>O ligador lê da esquerda para a direita e, numa biblioteca estática, só pega os objetos que resolvem referências <strong>já pendentes</strong>. Se a biblioteca vem antes do <code>main.c</code>, ainda não há nada pendente, e as funções da <code>main</code> ficam com <code>undefined reference</code>. Regra prática: bibliotecas no fim da linha.</p>
+</details></div><h2>Passo 3: como encarar o projeto final</h2>
+<p>A ficha de Prog 2 pede um projeto de &quot;média ou alta complexidade&quot;. O que costuma decidir a nota não é a ideia, é a organização. Uma ordem que funciona:</p>
+<ol>
+<li><strong>Leia o enunciado duas vezes</strong> e escreva no caderno, com suas palavras, o que entra e o que sai.</li>
+<li><strong>Separe em módulos</strong> antes de programar: quais TADs existem? Escreva só os <code>.h</code>, com os protótipos e um comentário por função.</li>
+<li><strong>Makefile desde o primeiro dia</strong>, com <code>-Wall -g</code>.</li>
+<li><strong>Um módulo por vez, testado sozinho</strong>: um <code>main</code> de teste para cada TAD antes de juntar.</li>
+<li><strong>Valgrind no fim de cada etapa</strong>, não só no fim do projeto.</li>
+<li><strong>Versione com git</strong>: um <em>commit</em> a cada coisa que funciona. Se quebrar, você volta.</li>
+</ol>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Por que escrever os <code>.h</code> antes de escrever os <code>.c</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Porque o <code>.h</code> é o contrato entre os módulos. Decidindo primeiro quais funções existem e o que cada uma recebe e devolve, você pode programar e testar cada módulo separadamente (ou dividir com um colega), e os pedaços se encaixam no fim. Mudar a interface depois é caro, porque obriga a mexer em todo mundo que usa.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>O jeito mais comum de afundar num projeto é escrever tudo e só compilar no fim. Aparecem 200 erros de uma vez. Compile a cada função nova.</p>
+</aside><h2>Passo 4: o laço que liga as duas disciplinas</h2>
+<p>Tudo de Prog 1 reaparece aqui: ponteiros (estruturas encadeadas), <code>malloc</code> (tamanhos que só se conhecem rodando), módulos e <code>make</code> (projeto grande), strings e arquivos (entrada e saída de dados reais). Se uma página dessas ficou fraca, é por ela que vale começar.</p>
+<aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Pense num programa pequeno que você usaria (uma lista de tarefas que salva em arquivo, um placar de jogo, um controle de gastos). Escreva só os <code>.h</code> dele no caderno: quais módulos, quais funções. Não precisa implementar.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Biblioteca = vários <code>.o</code> empacotados + <code>.h</code>.</li>
+<li>Estática (<code>.a</code>) entra no executável; dinâmica (<code>.so</code>) é carregada ao rodar.</li>
+<li><code>ar rcs libX.a *.o</code>, e ligue com <code>-L. -lX</code>, no fim da linha.</li>
+<li>Projeto: interfaces primeiro, Makefile desde o início, um módulo por vez, valgrind sempre, git.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="teste-e-depuracao.html">← Teste e depuração</a>
+<a class="cima" href="index.html">Programação</a>
+<span></span>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

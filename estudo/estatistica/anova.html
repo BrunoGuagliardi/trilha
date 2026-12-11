@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Análise de variância (ANOVA) a um critério · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="estatistica/anova">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Introdução à Estatística</a></nav>
+<main>
+<article>
+<p class="materia-tag">Introdução à Estatística · VI. Análise de variância</p>
+<h1>Análise de variância (ANOVA) a um critério</h1>
+<p class="material"><strong>No material:</strong> Ficha CE009, item VI. Bussab e Morettin, cap. 15</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Três métodos de estudo, quatro alunos em cada. Notas: método A: 6, 7, 8, 7. Método B: 8, 9, 10, 9. Método C: 5, 6, 7, 6. As médias são diferentes. Mas será que a diferença é real ou só acaso? O que você olharia para decidir?</p>
+</aside><h2>Passo 1: por que não fazer vários testes t</h2>
+<p>Comparar A com B, A com C e B com C são 3 testes. Se cada um tem 5% de chance de falso positivo, a chance de <strong>pelo menos um</strong> falso positivo passa de 14% (1 − 0,95³ ≈ 0,14). A ANOVA testa tudo de uma vez:</p>
+<ul>
+<li>H₀: as médias dos grupos são todas iguais.</li>
+<li>H₁: pelo menos uma é diferente.</li>
+</ul>
+<h2>Passo 2: a ideia: comparar duas variações</h2>
+<p>A variação total dos dados se divide em duas partes:</p>
+<ul>
+<li><strong>Entre grupos</strong>: o quanto as médias dos grupos se afastam da média geral.</li>
+<li><strong>Dentro dos grupos</strong>: o quanto cada nota se afasta da média do <strong>seu</strong> grupo (o &quot;ruído&quot;).</li>
+</ul>
+<p>Se a variação entre grupos é <strong>grande comparada</strong> com a variação dentro, as médias provavelmente são diferentes de verdade.</p>
+<h2>Passo 3: as contas, com o exemplo</h2>
+<p>Médias: A = 7, B = 9, C = 6. Média geral: 88/12 ≈ 7,33.</p>
+<p><strong>Soma de quadrados entre</strong> (cada grupo tem 4 alunos):</p>
+<p>SQE = 4·[(7 − 7,33)² + (9 − 7,33)² + (6 − 7,33)²] ≈ 4·[0,11 + 2,78 + 1,78] ≈ 18,67.</p>
+<p><strong>Soma de quadrados dentro</strong>: em cada grupo, os desvios são −1, 0, 1, 0, que somam 2 ao quadrado. Três grupos: SQD = 6.</p>
+<p><strong>Graus de liberdade</strong>: entre = k − 1 = 2; dentro = N − k = 12 − 3 = 9.</p>
+<p><strong>Quadrados médios</strong>: QME = 18,67/2 ≈ 9,33; QMD = 6/9 ≈ 0,67.</p>
+<p><strong>Estatística F</strong> = QME/QMD ≈ 14,0.</p>
+<table>
+<thead>
+<tr>
+<th>Fonte</th>
+<th>SQ</th>
+<th>gl</th>
+<th>QM</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Entre</td>
+<td>18,67</td>
+<td>2</td>
+<td>9,33</td>
+<td>14,0</td>
+</tr>
+<tr>
+<td>Dentro</td>
+<td>6,00</td>
+<td>9</td>
+<td>0,67</td>
+<td></td>
+</tr>
+<tr>
+<td>Total</td>
+<td>24,67</td>
+<td>11</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<h2>Passo 4: decidir</h2>
+<p>Sob H₀, F segue a distribuição <strong>F de Snedecor</strong> com (2, 9) graus de liberdade. O valor crítico a 5% é cerca de 4,26. Como 14,0 &gt; 4,26, rejeita-se H₀. (O valor-p é cerca de 0,002.)</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Se as notas dentro de cada grupo fossem muito mais espalhadas (por exemplo, A: 3, 7, 11, 7), mantendo as médias, o que aconteceria com F?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>SQD aumentaria muito (em A, os desvios seriam −4, 0, 4, 0, soma dos quadrados 32), QMD cresceria e F diminuiria. Com muito ruído dentro dos grupos, a mesma diferença de médias deixa de ser convincente.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 2</div><p>A ANOVA rejeitou H₀. Isso diz <strong>qual</strong> método é diferente?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Não. Diz só que pelo menos uma média difere. Para saber quais, faz-se depois uma comparação múltipla (como o teste de Tukey), que controla o erro de fazer várias comparações.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>A ANOVA supõe grupos independentes, dados aproximadamente normais em cada grupo e variâncias parecidas entre os grupos. E mostra <strong>associação</strong>, não causa: se os alunos escolheram o método, talvez os melhores tenham escolhido o B.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe três grupos de pontos numa reta duas vezes: uma em que as médias diferem e os grupos são &quot;apertados&quot; (F grande), outra com as mesmas médias e grupos espalhados (F pequeno). Escreva embaixo o que F compara.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>ANOVA testa se k médias são iguais, de uma vez só.</li>
+<li>Variação total = entre grupos + dentro dos grupos.</li>
+<li>F = QM entre / QM dentro. F grande ⇒ rejeita H₀.</li>
+<li>Rejeitar não diz qual grupo difere; use comparações múltiplas.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="testes-de-hipoteses.html">← Testes de hipóteses</a>
+<a class="cima" href="index.html">Introdução à Estatística</a>
+<a class="prox" href="correlacao-e-regressao.html">Correlação e regressão linear →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

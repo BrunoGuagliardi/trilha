@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Superescalar, alto desempenho e energia · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/superescalar-e-energia">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · O processador</p>
+<h1>Superescalar, alto desempenho e energia</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, itens &quot;pipeline superescalar e outras técnicas avançadas&quot; e &quot;consumo de energia&quot;. Patterson e Hennessy, Organização e Projeto de Computadores, seções 1.7, 4.10 e cap. 6</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>O pipeline termina no máximo uma instrução por ciclo. Que ideia você teria para terminar <strong>duas</strong> por ciclo?</p>
+</aside><h2>Passo 1: emitir várias instruções por ciclo</h2>
+<p>Se o pipeline é uma linha de montagem, um processador <strong>superescalar</strong> tem <strong>várias linhas lado a lado</strong>: busca, decodifica e executa 2, 4 ou mais instruções por ciclo. O CPI pode ficar <strong>abaixo de 1</strong> (por isso às vezes se usa IPC, instruções por ciclo, o inverso).</p>
+<p>O problema: as instruções precisam ser <strong>independentes</strong> para rodar juntas. Quem encontra as independentes?</p>
+<table>
+<thead>
+<tr>
+<th>Abordagem</th>
+<th>Quem decide</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estática (VLIW)</td>
+<td>o <strong>compilador</strong> agrupa instruções independentes</td>
+<td>DSPs, Itanium</td>
+</tr>
+<tr>
+<td>Dinâmica</td>
+<td>o <strong>hardware</strong> decide enquanto executa</td>
+<td>quase todos os processadores de PC e celular</td>
+</tr>
+</tbody></table>
+<h2>Passo 2: execução fora de ordem</h2>
+<p>O hardware dinâmico olha uma &quot;janela&quot; de instruções à frente, executa as que já têm os operandos prontos, <strong>fora da ordem</strong> do programa, e depois confirma os resultados <strong>na ordem</strong> original (para as exceções continuarem precisas).</p>
+<pre><code>lw  $t0, 0($s0)     # demora (talvez falte na cache)
+add $t1, $t0, $t2   # espera o lw
+sub $t3, $s1, $s2   # independente: pode executar antes do add
+</code></pre>
+<p>Junto vêm a <strong>renomeação de registradores</strong> (para eliminar dependências falsas, quando duas instruções só &quot;disputam&quot; o mesmo nome de registrador) e a <strong>especulação</strong> (executar depois de um desvio previsto antes de saber se a previsão acertou).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>No trecho acima, qual instrução um processador fora de ordem poderia executar enquanto o <code>lw</code> espera a memória?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>O <code>sub</code>, que não depende nem do <code>lw</code> nem do <code>add</code>. O <code>add</code> precisa esperar o <code>$t0</code>.</p>
+</details></div><h2>Passo 3: o muro da energia</h2>
+<p>Por décadas, a frequência subiu. Por volta de 2004, parou de subir rápido. O motivo é a <strong>potência</strong>:</p>
+<p>potência dinâmica ≈ carga capacitiva × tensão² × frequência</p>
+<p>Subir a frequência aumenta a potência, e o calor fica impossível de dissipar num chip. Baixar a tensão ajudou por muito tempo (por causa do quadrado), mas a tensão parou de cair por limites físicos.</p>
+<p>A saída da indústria: em vez de um núcleo mais rápido, <strong>vários núcleos</strong> mais lentos no mesmo chip (<em>multicore</em>). Mas aí o programa precisa ser <strong>paralelo</strong> para aproveitar, e a lei de Amdahl limita o ganho.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Se você reduz a tensão em 15% e a frequência em 15%, quanto cai a potência dinâmica (com a mesma carga)?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Nova potência = 0,85² × 0,85 ≈ 0,614 da original: queda de cerca de <strong>39%</strong>. O desempenho de um núcleo cai 15%, mas dá para colocar mais núcleos com a mesma potência total.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Um programa tem 90% paralelizável. Qual é o ganho máximo com 8 núcleos? E com infinitos?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Amdahl: 1/(0,1 + 0,9/8) = 1/(0,1 + 0,1125) = 1/0,2125 ≈ 4,7 vezes. Com infinitos: 1/0,1 = 10 vezes.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>&quot;Mais núcleos = mais rápido&quot; vale para programas paralelos. Um programa sequencial roda num núcleo só, e os outros ficam parados.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva em 3 frases a história &quot;frequência subiu → bateu no muro da energia → vieram os vários núcleos → Amdahl limita&quot;, com suas palavras.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Superescalar: várias instruções por ciclo (CPI &lt; 1), se forem independentes.</li>
+<li>Estático (compilador) ou dinâmico (hardware, fora de ordem, renomeação, especulação).</li>
+<li>Potência ≈ C·V²·f: a frequência parou de subir por calor.</li>
+<li><em>Multicore</em> depende de paralelismo; Amdahl limita.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="pipeline-e-hazards.html">← Pipeline e hazards</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<a class="prox" href="entrada-saida.html">Entrada e saída, interrupções e barramentos →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

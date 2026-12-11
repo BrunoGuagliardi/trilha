@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teste e depuração · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/teste-e-depuracao">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Preparo para Programação 2</p>
+<h1>Teste e depuração</h1>
+<p class="material"><strong>No material:</strong> Ficha de Prog 2 (CI1002), item &quot;técnicas de teste e depuração&quot;. Slide 98 de Prog 1 (GDB, valgrind, fprintf(stderr))</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Seu programa dá <em>segmentation fault</em>. Você tem duas opções: espalhar <code>printf</code> pelo código até achar a linha, ou usar uma ferramenta. Quanto tempo cada uma levaria num programa de 2.000 linhas?</p>
+</aside><h2>Passo 1: compile para ser depurado</h2>
+<pre><code>gcc -Wall -Wextra -g -o prog prog.c
+</code></pre>
+<ul>
+<li><code>-Wextra</code> liga ainda mais avisos que o <code>-Wall</code>.</li>
+<li><code>-g</code> põe no executável o mapa &quot;instrução de máquina ↔ linha do código&quot;. Sem ele, as ferramentas não sabem dizer a linha.</li>
+</ul>
+<h2>Passo 2: o <code>gdb</code>, em 6 comandos</h2>
+<pre><code>gdb ./prog
+(gdb) run                 roda até o fim ou até quebrar
+(gdb) bt                  mostra a pilha de chamadas: quem chamou quem até o erro
+(gdb) break soma          para quando entrar na função soma
+(gdb) next                executa a próxima linha (sem entrar em funções)
+(gdb) step                executa a próxima linha (entrando em funções)
+(gdb) print i             mostra o valor de i
+</code></pre>
+<p>Num <em>segmentation fault</em>, <code>run</code> seguido de <code>bt</code> já diz <strong>em que linha</strong> e <strong>por qual caminho de chamadas</strong> o programa morreu. Esses dois comandos resolvem metade dos casos.</p>
+<h2>Passo 3: o <code>valgrind</code> para memória</h2>
+<pre><code>valgrind --leak-check=full ./prog
+</code></pre>
+<p>Ele roda o programa vigiando cada acesso à memória. Mensagens que você vai ver:</p>
+<table>
+<thead>
+<tr>
+<th>Mensagem</th>
+<th>Significa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Invalid read of size 4</code> / <code>Invalid write</code></td>
+<td>leu ou escreveu fora de um bloco (índice fora do vetor, uso depois do <code>free</code>)</td>
+</tr>
+<tr>
+<td><code>Conditional jump ... depends on uninitialised value</code></td>
+<td>usou uma variável sem dar valor a ela</td>
+</tr>
+<tr>
+<td><code>definitely lost: 40 bytes in 1 blocks</code></td>
+<td>vazamento: faltou um <code>free</code></td>
+</tr>
+<tr>
+<td><code>Invalid free()</code></td>
+<td><code>free</code> duplo ou de algo que não veio do <code>malloc</code></td>
+</tr>
+</tbody></table>
+<p>Cada mensagem vem com a linha do código (por causa do <code>-g</code>).</p>
+<p>Alternativa mais rápida, embutida no gcc: compilar com <code>-fsanitize=address</code> e rodar normalmente. O programa aborta no primeiro acesso inválido, com um relatório.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>O valgrind diz <code>Invalid write of size 4</code> na linha <code>v[i] = 0;</code> dentro de um laço <code>for (i = 0; i &lt;= n; i++)</code>, e <code>v</code> foi alocado com <code>malloc(n * sizeof(int))</code>. Qual é o erro?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>O <code>&lt;=</code> faz a última volta escrever em <code>v[n]</code>, uma posição depois do fim. O laço deveria ser <code>i &lt; n</code>. &quot;Size 4&quot; é o tamanho de um <code>int</code>.</p>
+</details></div><h2>Passo 4: <code>assert</code>, a verificação que se escreve no código</h2>
+<pre><code class="language-c">#include &lt;assert.h&gt;
+
+int media(int *v, int n)
+{
+    assert(v != NULL);
+    assert(n &gt; 0);
+    ...
+}
+</code></pre>
+<p>Se a condição for falsa, o programa para na hora e diz o arquivo e a linha. Serve para coisas que <strong>nunca</strong> deveriam acontecer se o programa estiver certo. Compilando com <code>-DNDEBUG</code>, os <code>assert</code> somem.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Não use <code>assert</code> para validar dado do usuário (como um arquivo que não existe). Isso é situação esperada e merece mensagem de erro de verdade. <code>assert</code> é para erro de <strong>programação</strong>.</p>
+</aside><h2>Passo 5: testar antes de o professor testar</h2>
+<p>Um jeito simples e que funciona:</p>
+<ol>
+<li>Escreva arquivos de entrada pequenos e a saída que você <strong>espera</strong> para cada um.</li>
+<li>Rode: <code>./prog &lt; teste1.txt &gt; saida1.txt</code>.</li>
+<li>Compare: <code>diff saida1.txt esperado1.txt</code>. Sem diferença, <code>diff</code> não imprime nada.</li>
+</ol>
+<p>Que casos testar? Os <strong>casos de borda</strong>: vetor vazio, um elemento só, todos iguais, números negativos, o maior tamanho permitido, linha em branco, arquivo que não existe.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Para uma função que acha o maior elemento de um vetor, liste quatro casos de teste que pegariam bugs diferentes.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Algumas boas escolhas: (1) um elemento só; (2) o maior na <strong>primeira</strong> posição; (3) o maior na <strong>última</strong> posição (pega o laço que para uma antes); (4) todos negativos (pega quem inicializa o &quot;maior&quot; com 0 em vez do primeiro elemento). Também vale: elementos repetidos, e o vetor vazio (o que a função deve fazer?).</p>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Monte sua &quot;caixa de ferramentas&quot;: uma linha para cada ferramenta (<code>-Wall</code>, <code>gdb</code>, <code>valgrind</code>, <code>assert</code>, <code>diff</code>) dizendo em que situação você a usaria. Escreva do seu jeito.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Compile com <code>-Wall -Wextra -g</code>.</li>
+<li>Segfault: <code>gdb</code>, <code>run</code>, <code>bt</code>.</li>
+<li>Memória: <code>valgrind --leak-check=full</code> ou <code>-fsanitize=address</code>.</li>
+<li><code>assert</code> para o que nunca deveria acontecer.</li>
+<li>Teste os casos de borda com <code>diff</code> contra a saída esperada.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="ponteiros-avancados.html">← Ponteiros avançados e matrizes dinâmicas</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="bibliotecas-e-projeto.html">Bibliotecas e o projeto final →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

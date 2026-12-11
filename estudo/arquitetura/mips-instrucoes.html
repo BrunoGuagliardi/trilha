@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A linguagem do processador: instruções MIPS · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/mips-instrucoes">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · O processador</p>
+<h1>A linguagem do processador: instruções MIPS</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, item &quot;processadores MIPS&quot;. Patterson e Hennessy, Organização e Projeto de Computadores, cap. 2</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Em C você escreve <code>a = b + c - d;</code> numa linha. O processador só sabe fazer <strong>uma</strong> operação simples por instrução, com no máximo dois operandos. Quantas instruções essa linha vira?</p>
+</aside><h2>Passo 1: registradores</h2>
+<p>O MIPS tem <strong>32 registradores</strong> de 32 bits, uma memória minúscula e muito rápida dentro do processador. As contas só acontecem entre registradores. Alguns nomes:</p>
+<table>
+<thead>
+<tr>
+<th>Registrador</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>$zero</code></td>
+<td>vale sempre 0</td>
+</tr>
+<tr>
+<td><code>$s0</code>–<code>$s7</code></td>
+<td>variáveis do programa (preservados entre chamadas)</td>
+</tr>
+<tr>
+<td><code>$t0</code>–<code>$t9</code></td>
+<td>temporários</td>
+</tr>
+<tr>
+<td><code>$a0</code>–<code>$a3</code>, <code>$v0</code>–<code>$v1</code></td>
+<td>argumentos e retorno de função</td>
+</tr>
+<tr>
+<td><code>$sp</code>, <code>$ra</code></td>
+<td>topo da pilha e endereço de retorno</td>
+</tr>
+</tbody></table>
+<h2>Passo 2: aritmética</h2>
+<pre><code>add $t0, $s1, $s2     # t0 = s1 + s2
+sub $s0, $t0, $s3     # s0 = t0 - s3
+addi $s0, $s0, 4      # s0 = s0 + 4  (constante &quot;imediata&quot;)
+</code></pre>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>E <code>a = b + c - d;</code>, com a, b, c, d em <code>$s0</code>, <code>$s1</code>, <code>$s2</code>, <code>$s3</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Duas instruções:</p>
+<pre><code>add $t0, $s1, $s2
+sub $s0, $t0, $s3
+</code></pre>
+</details></div><h2>Passo 3: memória: <code>lw</code> e <code>sw</code></h2>
+<p>Os dados ficam na memória, e o MIPS só os acessa com <strong>load</strong> e <strong>store</strong> (arquitetura <em>load/store</em>):</p>
+<pre><code>lw $t0, 8($s3)     # t0 = memória[s3 + 8]
+sw $t0, 12($s3)    # memória[s3 + 12] = t0
+</code></pre>
+<p>O endereço é <strong>base + deslocamento</strong>. Num vetor de <code>int</code> (4 bytes cada) que começa em <code>$s3</code>, <code>A[i]</code> está em <code>$s3 + 4·i</code>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Traduza <code>A[3] = A[2] + h;</code>, com o início de A em <code>$s3</code> e h em <code>$s2</code>.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><pre><code>lw  $t0, 8($s3)     # A[2] está em 2*4 = 8
+add $t0, $t0, $s2
+sw  $t0, 12($s3)    # A[3] está em 3*4 = 12
+</code></pre>
+</details></div><h2>Passo 4: desvios</h2>
+<pre><code>beq $s0, $s1, L1   # se s0 == s1, vá para L1
+bne $s0, $s1, L1   # se s0 != s1, vá para L1
+slt $t0, $s0, $s1  # t0 = (s0 &lt; s1) ? 1 : 0
+j   L2             # vá para L2, sempre
+</code></pre>
+<p>Um <code>if</code> em C vira um desvio que <strong>pula</strong> o bloco quando a condição é falsa:</p>
+<pre><code class="language-c">if (i == j) f = g + h; else f = g - h;
+</code></pre>
+<pre><code>      bne $s3, $s4, Else   # se i != j, pula para o else
+      add $s0, $s1, $s2
+      j   Fim
+Else: sub $s0, $s1, $s2
+Fim:
+</code></pre>
+<h2>Passo 5: os três formatos de instrução</h2>
+<p>Toda instrução MIPS tem exatamente 32 bits:</p>
+<table>
+<thead>
+<tr>
+<th>Formato</th>
+<th>Campos (bits)</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R</td>
+<td>op(6) rs(5) rt(5) rd(5) shamt(5) funct(6)</td>
+<td><code>add</code>, <code>sub</code>, <code>slt</code></td>
+</tr>
+<tr>
+<td>I</td>
+<td>op(6) rs(5) rt(5) imediato(16)</td>
+<td><code>addi</code>, <code>lw</code>, <code>sw</code>, <code>beq</code></td>
+</tr>
+<tr>
+<td>J</td>
+<td>op(6) endereço(26)</td>
+<td><code>j</code></td>
+</tr>
+</tbody></table>
+<p>Tamanho fixo e poucos formatos tornam o hardware simples e rápido. É a filosofia <strong>RISC</strong>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>No formato I, o imediato tem 16 bits em complemento de dois. Qual é o maior deslocamento positivo que um <code>lw</code> aceita?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>2¹⁵ − 1 = 32.767 bytes. Para endereços mais longe, monta-se o endereço num registrador antes (com <code>lui</code> e <code>ori</code>, por exemplo).</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Esquecer de multiplicar o índice por 4. Em C, <code>A[i]</code> já anda de elemento em elemento (aritmética de ponteiros); em assembly, os endereços são em <strong>bytes</strong>, e <code>A[i]</code> está em <code>base + 4i</code>.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva um laço <code>for</code> simples em C e a tradução em MIPS ao lado, ligando com setas cada parte do <code>for</code> (início, condição, passo) às instruções correspondentes.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>32 registradores; contas só entre registradores.</li>
+<li><code>lw</code>/<code>sw</code> com base + deslocamento; vetor de <code>int</code>: base + 4i.</li>
+<li><code>beq</code>, <code>bne</code>, <code>slt</code>, <code>j</code> fazem <code>if</code> e laços.</li>
+<li>Formatos R, I, J, todos de 32 bits (RISC).</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="ponto-flutuante.html">← Ponto flutuante (IEEE 754)</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<a class="prox" href="monociclo-e-multiciclo.html">Processador monociclo e multiciclo →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recorrências lineares homogêneas · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/recorrencias-lineares-homogeneas">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte II. Recorrências</p>
+<h1>Recorrências lineares homogêneas</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 20 e 21 (p. 77 a 88), Teoremas 30 a 34. Exercícios: apêndice A.6.2</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>F(0) = 0, F(1) = 1, F(n) = F(n−1) + F(n−2). Calcule F(10), e depois as razões F(n)/F(n−1) para n = 5, 6, 7, 8. Para que número elas parecem ir?</p>
+</aside><h2>Passo 1: por que a iteração não basta</h2>
+<p>Abrir F(n) = F(n−1) + F(n−2) gera uma árvore: cada termo chama <strong>dois</strong> anteriores, e o padrão não fica limpo. Precisamos de outra ideia.</p>
+<h2>Passo 2: o chute exponencial</h2>
+<p>As razões do &quot;tente&quot; se aproximam de um número (≈ 1,618). Isso sugere que F(n) cresce <strong>mais ou menos como rⁿ</strong>. Vamos ver para que r a função g(n) = rⁿ satisfaz a recorrência:</p>
+<p>rⁿ = rⁿ⁻¹ + rⁿ⁻²</p>
+<p>Dividindo por rⁿ⁻²:</p>
+<p>r² = r + 1, ou seja, <strong>r² − r − 1 = 0</strong>.</p>
+<p>Esse é o <strong>polinômio característico</strong>: X² − X − 1. As raízes são</p>
+<p>r₁ = (1 + √5)/2 ≈ 1,618 e r₂ = (1 − √5)/2 ≈ −0,618.</p>
+<h2>Passo 3: combinar as soluções</h2>
+<p>Se r₁ⁿ e r₂ⁿ satisfazem a recorrência, <strong>qualquer combinação</strong> c₁r₁ⁿ + c₂r₂ⁿ também satisfaz (as notas mostram que as soluções formam um espaço vetorial: Teoremas 30 e 31). As constantes c₁ e c₂ saem das condições iniciais:</p>
+<ul>
+<li>n = 0: c₁ + c₂ = 0</li>
+<li>n = 1: c₁r₁ + c₂r₂ = 1</li>
+</ul>
+<p>Da primeira, c₂ = −c₁. Na segunda: c₁(r₁ − r₂) = 1, e r₁ − r₂ = √5. Logo c₁ = 1/√5 e c₂ = −1/√5:</p>
+<p>F(n) = (r₁ⁿ − r₂ⁿ)/√5.</p>
+<p>É a fórmula de Binet. Como |r₂| &lt; 1, r₂ⁿ some rápido, e F(n) ≈ r₁ⁿ/√5.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Quanto é F(10)? Confira com a aproximação r₁¹⁰/√5.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>F(10) = 55 (0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55). E 1,618¹⁰ ≈ 122,99; dividido por √5 ≈ 2,236 dá ≈ 55,0.</p>
+</details></div><h2>Passo 4: a receita geral</h2>
+<p>Para f(n) = a₁f(n−1) + a₂f(n−2) + … + aₖf(n−k):</p>
+<ol>
+<li>Escreva o polinômio característico: Xᵏ − a₁Xᵏ⁻¹ − … − aₖ.</li>
+<li>Ache as raízes.</li>
+<li>Se as raízes r₁, …, rₖ são <strong>distintas</strong>: f(n) = c₁r₁ⁿ + … + cₖrₖⁿ.</li>
+<li>Ache os c&#39;s com as k condições iniciais (um sistema linear).</li>
+<li>Confira com um valor que você não usou.</li>
+</ol>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Resolva f(0) = 2, f(1) = 5, f(n) = 5f(n−1) − 6f(n−2).</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Polinômio: X² − 5X + 6 = (X − 2)(X − 3). Raízes 2 e 3. Então f(n) = c₁2ⁿ + c₂3ⁿ.</p>
+<ul>
+<li>n = 0: c₁ + c₂ = 2</li>
+<li>n = 1: 2c₁ + 3c₂ = 5</li>
+</ul>
+<p>Subtraindo 2 vezes a primeira da segunda: c₂ = 1, e c₁ = 1. Logo f(n) = 2ⁿ + 3ⁿ.</p>
+<p>Conferindo com n = 2: pela recorrência, 5·5 − 6·2 = 13; pela fórmula, 4 + 9 = 13.</p>
+</details></div><h2>Passo 5: raízes repetidas (Teoremas 33 e 34)</h2>
+<p>Se uma raiz r aparece <strong>m vezes</strong>, ela contribui com m termos: rⁿ, n·rⁿ, n²·rⁿ, …, nᵐ⁻¹·rⁿ.</p>
+<p>Exemplo: f(n) = 4f(n−1) − 4f(n−2). Polinômio X² − 4X + 4 = (X − 2)². Raiz 2, duas vezes. Então</p>
+<p>f(n) = c₁2ⁿ + c₂n2ⁿ.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Com f(0) = 1 e f(1) = 4 na recorrência acima, quanto valem c₁ e c₂?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>n = 0: c₁ = 1. n = 1: 2c₁ + 2c₂ = 4, logo c₂ = 1. Então f(n) = 2ⁿ + n2ⁿ = (n + 1)2ⁿ.</p>
+<p>Conferindo: f(2) = 4·4 − 4·1 = 12, e (2+1)·4 = 12.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Escrever o polinômio com os sinais errados. De f(n) = 5f(n−1) − 6f(n−2), o polinômio é X² − 5X <strong>+</strong> 6: tudo vai para o lado esquerdo, então os sinais trocam.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva a receita dos 5 passos, e ao lado o exemplo de Fibonacci passo a passo, com suas palavras. Marque com cor diferente o passo onde você mais erra.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Chute f(n) = rⁿ ⇒ polinômio característico.</li>
+<li>Raízes distintas: f(n) = ∑ cᵢrᵢⁿ. Raiz com multiplicidade m: rⁿ, nrⁿ, …, nᵐ⁻¹rⁿ.</li>
+<li>Condições iniciais ⇒ sistema linear ⇒ constantes.</li>
+<li>Fibonacci: F(n) = (r₁ⁿ − r₂ⁿ)/√5 ≈ 1,618ⁿ/√5.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="recorrencias.html">← Recorrências resolvidas por iteração</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="recorrencias-nao-homogeneas.html">Recorrências lineares não homogêneas →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

@@ -125,3 +125,4 @@ table.bits { margin: 0.8em auto; border-collapse: collapse; font-family: ui-mono
 table.bits td { padding: 0.15em 0.45em; text-align: center; }
 table.bits tr:first-child td { color: var(--suave, #777); font-size: 0.85em; }
 
+.estudo-livre { margin: 14px 0 0; }

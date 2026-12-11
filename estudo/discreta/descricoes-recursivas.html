@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Descrições recursivas · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/descricoes-recursivas">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte I. Indução</p>
+<h1>Descrições recursivas</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 13 a 15 (p. 41 a 48), Teoremas 18 a 21. Exercícios: apêndice A.5.1</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Sem fazer conta de logaritmo: como você descobre quantos dígitos tem 4.096 só &quot;cortando&quot; o último dígito de cada vez?</p>
+</aside><h2>Passo 1: definir uma função usando ela mesma</h2>
+<p>Uma <strong>descrição recursiva</strong> define f(n) a partir de valores <strong>menores</strong> de f, mais um ou mais casos de parada.</p>
+<pre><code>          ⎧ 1,               se n &lt; 10
+d(n) =    ⎨
+          ⎩ d(⌊n/10⌋) + 1,   se n ≥ 10
+</code></pre>
+<p>d(n) conta os dígitos decimais de n: ⌊n/10⌋ apaga o último dígito, e o &quot;+1&quot; conta o dígito apagado.</p>
+<p>d(4096) = d(409) + 1 = d(40) + 2 = d(4) + 3 = 1 + 3 = 4.</p>
+<p>É exatamente uma função recursiva em C:</p>
+<pre><code class="language-c">int d(int n)
+{
+    if (n &lt; 10) return 1;
+    return d(n / 10) + 1;
+}
+</code></pre>
+<h2>Passo 2: as versões em binário (unidades 13 e 14)</h2>
+<p>Trocando 10 por 2, as notas definem</p>
+<pre><code>          ⎧ 1,               se n = 1
+l(n) =    ⎨
+          ⎩ l(⌊n/2⌋) + 1,    se n &gt; 1
+</code></pre>
+<p>que conta os <strong>bits</strong> de n. E o Teorema 19 diz que l(n) = ⌊lg n⌋ + 1, a mesma fórmula que vimos em piso e teto.</p>
+<p>A ponte entre &quot;a descrição recursiva&quot; e &quot;a fórmula fechada&quot; é sempre uma <strong>prova por indução</strong>: a base é o caso de parada, e a HI é aplicada ao valor menor (⌊n/2⌋), por isso costuma ser indução <strong>forte</strong>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Calcule l(13) pela definição recursiva e confira com ⌊lg 13⌋ + 1.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>l(13) = l(6) + 1 = l(3) + 2 = l(1) + 3 = 4. E 8 ≤ 13 &lt; 16, então ⌊lg 13⌋ = 3 e 3 + 1 = 4. (13 em binário é 1101.)</p>
+</details></div><h2>Passo 3: o esqueleto da prova de &quot;recursiva = fechada&quot;</h2>
+<p>Para provar d(n) = ⌊log₁₀ n⌋ + 1 para todo n ≥ 1 (o análogo decimal):</p>
+<ul>
+<li><p><strong>Base</strong>: para 1 ≤ n &lt; 10, d(n) = 1 e ⌊log₁₀ n⌋ = 0. Confere.</p>
+</li>
+<li><p><strong>Passo</strong> (indução forte): seja n ≥ 10 e suponha a fórmula para todos os valores de 1 a n − 1. Como 1 ≤ ⌊n/10⌋ &lt; n, a HI dá d(⌊n/10⌋) = ⌊log₁₀ ⌊n/10⌋⌋ + 1. Então</p>
+<p>d(n) = ⌊log₁₀ ⌊n/10⌋⌋ + 2.</p>
+<p>Falta mostrar ⌊log₁₀ ⌊n/10⌋⌋ + 1 = ⌊log₁₀ n⌋. É aqui que entram as ferramentas de piso e teto (Teorema 15 e a desigualdade do piso).</p>
+</li>
+</ul>
+<p>A prova do Teorema 19 (exercício 76 das notas) segue exatamente esse roteiro, com 2 no lugar de 10. Faça-a você: é um ótimo treino.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Por que a indução precisa ser forte aqui?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Porque, para provar o caso n, usamos o caso ⌊n/10⌋, que não é n − 1. A indução simples só dá o caso imediatamente anterior.</p>
+</details></div><h2>Passo 4: outras descrições que aparecem</h2>
+<table>
+<thead>
+<tr>
+<th>Função</th>
+<th>Descrição recursiva</th>
+<th>Conta o quê</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>fatorial</td>
+<td>0! = 1; n! = n·(n−1)!</td>
+<td>produtos</td>
+</tr>
+<tr>
+<td>soma dos dígitos</td>
+<td>s(0) = 0; s(n) = s(⌊n/10⌋) + (n mod 10)</td>
+<td>dígitos somados</td>
+</tr>
+<tr>
+<td>número de 1s em binário</td>
+<td>b(0) = 0; b(n) = b(⌊n/2⌋) + (n mod 2)</td>
+<td>Teorema 21 das notas</td>
+</tr>
+<tr>
+<td>Fibonacci</td>
+<td>F(0) = 0; F(1) = 1; F(n) = F(n−1) + F(n−2)</td>
+<td>próxima unidade de recorrências</td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Calcule b(13) pela definição e confira contando os 1s de 1101.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>b(13) = b(6) + 1 = b(3) + 0 + 1 = b(1) + 1 + 1 = b(0) + 1 + 2 = 3. E 1101 tem três 1s.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Esquecer o caso de parada, ou escolher um que a recursão nunca atinge. Ex.: definir l(n) = l(⌊n/2⌋) + 1 &quot;para todo n ≥ 0&quot;, sem caso base: l(1) = l(0) + 1, e l(0) = l(0) + 1, que chama l(0) de novo, para sempre. Em C, isso é um <em>stack overflow</em>.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Invente uma descrição recursiva sua (por exemplo, &quot;número de vezes que dá para dividir n por 3&quot;), calcule para três valores e chute uma fórmula fechada. Não precisa provar ainda.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Descrição recursiva: casos de parada + valor em termos de valores menores.</li>
+<li>É uma função recursiva em C.</li>
+<li>&quot;Recursiva = fórmula fechada&quot; se prova por indução (em geral forte), com a HI no valor menor.</li>
+<li>l(n) = ⌊lg n⌋ + 1 bits; b(n) = número de 1s.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="inducao.html">← Indução</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="funcoes-iteradas.html">Funções iteradas →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

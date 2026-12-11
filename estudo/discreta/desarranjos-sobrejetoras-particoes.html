@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Desarranjos, funções sobrejetoras e partições · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/desarranjos-sobrejetoras-particoes">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte III. Contagem</p>
+<h1>Desarranjos, funções sobrejetoras e partições</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 35 e 36 (p. 192 a 202), Teoremas 88 a 100. Exercícios: apêndices A.14 e A.15</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>4 amigos fazem amigo secreto. Ninguém pode tirar o próprio nome. Das 24 formas de distribuir os papéis, quantas são válidas? Chute antes, depois tente contar.</p>
+</aside><h2>Passo 1: pontos fixos e desarranjos</h2>
+<p>Uma permutação de [n] tem um <strong>ponto fixo</strong> i quando i vai para ele mesmo. Um <strong>desarranjo</strong> é uma permutação sem nenhum ponto fixo: o amigo secreto válido.</p>
+<p>Vamos contar os <strong>ruins</strong> (com algum ponto fixo) por inclusão/exclusão. Seja Aᵢ = &quot;i é ponto fixo&quot;.</p>
+<ul>
+<li>|Aᵢ| = (n − 1)!: i está fixo, os outros se permutam à vontade.</li>
+<li>|Aᵢ ∩ Aⱼ| = (n − 2)!, e assim por diante: fixar k elementos deixa (n − k)! (Teorema 88).</li>
+<li>Há C(n, k) maneiras de escolher quais k fixar.</li>
+</ul>
+<p>Juntando, o número de desarranjos é</p>
+<p>D(n) = n! − C(n,1)(n−1)! + C(n,2)(n−2)! − … = n!·(1 − 1/1! + 1/2! − 1/3! + … ± 1/n!).</p>
+<h2>Passo 2: o amigo secreto</h2>
+<p>D(4) = 24·(1 − 1 + 1/2 − 1/6 + 1/24) = 24·(9/24) = <strong>9</strong>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Calcule D(3) pela fórmula e confira listando as permutações de {1, 2, 3}.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>D(3) = 6·(1 − 1 + 1/2 − 1/6) = 6·(1/3) = 2. As permutações sem ponto fixo são (2, 3, 1) e (3, 1, 2): 1→2, 2→3, 3→1 e 1→3, 2→1, 3→2.</p>
+</details></div><h2>Passo 3: o famoso 1/e</h2>
+<p>A soma 1 − 1/1! + 1/2! − 1/3! + … converge para 1/e ≈ 0,3679. Então D(n) ≈ n!/e (Teorema 90): para n grande, cerca de <strong>36,8%</strong> das permutações são desarranjos, quase independente de n.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Num amigo secreto de 20 pessoas sorteado ao acaso, qual é a chance aproximada de alguém tirar o próprio nome?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>1 − 1/e ≈ 63,2%. Ou seja, em mais da metade dos sorteios alguém precisa sortear de novo.</p>
+</details></div><h2>Passo 4: funções sobrejetoras</h2>
+<p>Uma função de A em B é <strong>sobrejetora</strong> quando todo elemento de B é atingido. Exemplo: distribuir m tarefas diferentes entre n pessoas, e <strong>toda</strong> pessoa recebe pelo menos uma.</p>
+<p>Conte por inclusão/exclusão, agora com Aⱼ = &quot;a pessoa j ficou sem tarefa&quot;:</p>
+<ul>
+<li>Total de funções: nᵐ.</li>
+<li>Funções que evitam um conjunto fixo de j pessoas: (n − j)ᵐ.</li>
+</ul>
+<p>Sobrejetoras: ∑ⱼ₌₀ⁿ (−1)ʲ·C(n, j)·(n − j)ᵐ (Teorema 94, escrito de outro jeito).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>De quantas formas 4 tarefas diferentes podem ser distribuídas entre 2 pessoas, cada uma com pelo menos uma?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>2⁴ − C(2,1)·1⁴ + C(2,2)·0⁴ = 16 − 2 + 0 = 14. Faz sentido: de todas as 16 distribuições, só &quot;tudo para a primeira&quot; e &quot;tudo para a segunda&quot; são ruins.</p>
+</details></div><h2>Passo 5: partições e números de Stirling</h2>
+<p>E se as pessoas fossem <strong>idênticas</strong> (só importa quem fica junto com quem)? Isso é dividir um conjunto de m elementos em n <strong>blocos</strong> não vazios, sem ordem entre os blocos: uma <strong>n-partição</strong>.</p>
+<p>Cada partição em n blocos corresponde a n! funções sobrejetoras (as formas de dar nomes aos blocos). Logo</p>
+<p>número de n-partições = (sobrejetoras)/n!.</p>
+<p>Esse número é o <strong>número de Stirling do segundo tipo</strong>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 4</div><p>De quantas formas dividir 4 pessoas em 2 grupos não vazios, sem nome nos grupos?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>14/2! = 7. Conferindo: grupos de tamanho 1 e 3 (4 formas: quem fica sozinho) e de tamanho 2 e 2 (3 formas: com quem a pessoa 1 fica). 4 + 3 = 7.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Perguntar &quot;as caixas (pessoas, urnas) são distintas?&quot; e &quot;os objetos são distintos?&quot; antes de qualquer conta. As quatro combinações levam a fórmulas diferentes: funções (objetos e caixas distintos), composições (objetos iguais, caixas distintas), partições (objetos distintos, caixas iguais), e partições de inteiros (tudo igual), esta última sem fórmula fechada simples.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Faça a tabela 2 × 2 &quot;objetos distintos? / caixas distintas?&quot; e escreva em cada casa o nome do que se conta e a página onde viu. É o mapa de toda a Parte III.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Desarranjo = permutação sem ponto fixo. D(n) = n!∑(−1)ᵏ/k! ≈ n!/e.</li>
+<li>Sobrejetoras de m em n: ∑ⱼ (−1)ʲC(n,j)(n−j)ᵐ.</li>
+<li>n-partições de um conjunto de m elementos = sobrejetoras/n! (Stirling do 2º tipo).</li>
+<li>Antes de contar: os objetos são distintos? as caixas são distintas?</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="composicoes-e-inclusao-exclusao.html">← Composições e inclusão/exclusão</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<span></span>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

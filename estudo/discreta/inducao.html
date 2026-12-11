@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Indução · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/inducao">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte I. Indução</p>
+<h1>Indução</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 7 a 12 (p. 20 a 40). Exercícios: apêndice A.5</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Uma fila infinita de dominós. Você sabe duas coisas: (1) o primeiro cai; (2) sempre que um cai, ele derruba o seguinte. Todos caem? Por que precisa das duas informações?</p>
+</aside><h2>Passo 1: a ideia do dominó</h2>
+<p>Para provar que uma afirmação P(n) vale para todo n ≥ n₀:</p>
+<ol>
+<li><strong>Base</strong>: provar P(n₀). (O primeiro dominó cai.)</li>
+<li><strong>Passo</strong>: provar que, <strong>se</strong> P(k) vale, <strong>então</strong> P(k + 1) vale, para todo k ≥ n₀. (Cada dominó derruba o próximo.)</li>
+</ol>
+<p>A hipótese &quot;P(k) vale&quot; no passo se chama <strong>hipótese de indução</strong> (HI). Você não está supondo o que quer provar: está provando uma implicação.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>No dominó, o que dá errado se faltar a base? E se faltar o passo?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Sem base: talvez nenhum dominó caia. A regra &quot;se um cai, o próximo cai&quot; é verdadeira mesmo se ninguém empurrar o primeiro. Sem passo: só o primeiro cai, e nada garante o resto.</p>
+</details></div><h2>Passo 2: um exemplo completo</h2>
+<p><strong>Afirmação</strong>: para todo n ≥ 1, ∑ᵢ₌₁ⁿ i = n(n+1)/2.</p>
+<p><strong>Base</strong> (n = 1): o lado esquerdo é 1; o direito é 1·2/2 = 1. Iguais.</p>
+<p><strong>Passo</strong>: suponha que ∑ᵢ₌₁ᵏ i = k(k+1)/2 para algum k ≥ 1 (HI). Vamos provar para k + 1:</p>
+<p>∑ᵢ₌₁ᵏ⁺¹ i = (∑ᵢ₌₁ᵏ i) + (k + 1)  ← separei o último termo</p>
+<p>= k(k+1)/2 + (k + 1)  ← usei a HI</p>
+<p>= (k + 1)(k/2 + 1) = (k + 1)(k + 2)/2.</p>
+<p>Que é a fórmula com n = k + 1. ∎</p>
+<p>O movimento-chave, quase sempre: <strong>separar o caso k + 1 de um jeito que o caso k apareça dentro</strong>, e aí usar a HI.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Prove por indução que 2ⁿ &gt; n para todo n ≥ 0. Escreva a base e o passo no papel antes de abrir.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Base (n = 0): 2⁰ = 1 &gt; 0.</p>
+<p>Passo: suponha 2ᵏ &gt; k (HI), com k ≥ 0. Então 2ᵏ⁺¹ = 2·2ᵏ &gt; 2k (pela HI). Falta ver que 2k ≥ k + 1, o que vale para k ≥ 1. Para k = 0, confira direto: 2¹ = 2 &gt; 1. Logo 2ᵏ⁺¹ &gt; k + 1 em todos os casos. ∎</p>
+<p>Repare no detalhe do k = 0: às vezes o passo só funciona a partir de certo k, e os primeiros casos precisam ser conferidos à mão.</p>
+</details></div><h2>Passo 3: indução forte</h2>
+<p>Às vezes, para provar P(k + 1), você precisa não só de P(k), mas de algum caso <strong>anterior</strong>, como P(⌊(k+1)/2⌋). A indução forte permite supor <strong>todos</strong> os casos de n₀ até k.</p>
+<p>Exemplo: todo inteiro n ≥ 1 pode ser escrito como soma de potências de 2 distintas (é o que garante que todo número tem representação binária).</p>
+<ul>
+<li>Base: 1 = 2⁰.</li>
+<li>Passo: suponha que vale para todos os números de 1 até k. Para k + 1:<ul>
+<li>Se k + 1 é par, k + 1 = 2·m com m = (k+1)/2 ≤ k. Pela HI, m é soma de potências de 2 distintas; multiplicando cada uma por 2, continuam distintas, e somam k + 1.</li>
+<li>Se k + 1 é ímpar, k é par e já foi coberto pela HI (se k ≥ 1). A representação de k não usa 2⁰ (porque k é par); somando 2⁰ = 1, fica k + 1, com potências distintas.</li>
+</ul>
+</li>
+</ul>
+<p>Aqui a HI do caso par usa m = (k+1)/2, que não é k. Por isso a indução forte.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>No caso ímpar, por que foi importante que a representação de k <strong>não</strong> use 2⁰?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Porque vamos somar 2⁰ a ela. Se 2⁰ já estivesse lá, teríamos 2⁰ duas vezes, e as potências não seriam distintas. Como k é par, a soma das outras potências (todas pares) já dá k, e 2⁰ não aparece.</p>
+</details></div><h2>Passo 4: o erro dos cavalos</h2>
+<p>&quot;Prova&quot; de que todos os cavalos têm a mesma cor: base com 1 cavalo (óbvio). Passo: num grupo de k + 1 cavalos, tire o primeiro: sobram k, todos da mesma cor pela HI. Tire o último: os outros k também têm a mesma cor. Os dois grupos se sobrepõem, então todos têm a mesma cor.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Onde está o erro?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>O passo de k = 1 para k + 1 = 2 falha. Com 2 cavalos, tirar o primeiro deixa {cavalo 2}; tirar o último deixa {cavalo 1}. Os grupos <strong>não se sobrepõem</strong>, e o argumento da sobreposição não vale. O passo precisa funcionar para <strong>todo</strong> k ≥ n₀, inclusive o primeiro.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Escrever &quot;suponha que vale para todo n&quot; no lugar da HI. A hipótese é para <strong>um</strong> k fixo (ou, na forte, para todos até k). Supor para todo n é supor o que você quer provar.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva o &quot;esqueleto&quot; de uma prova por indução, com as palavras que você usaria (Base, HI, Passo), e ao lado de cada parte a frase do dominó que ela representa.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Base + passo (P(k) ⇒ P(k+1)) provam P(n) para todo n ≥ n₀.</li>
+<li>No passo, separe o caso k + 1 para fazer aparecer o caso k, e use a HI.</li>
+<li>Indução forte: pode usar todos os casos anteriores.</li>
+<li>O passo precisa valer para todo k ≥ n₀, inclusive o primeiro.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="piso-e-teto.html">← Piso e teto</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="descricoes-recursivas.html">Descrições recursivas →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

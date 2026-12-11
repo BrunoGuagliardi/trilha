@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Avaliação de desempenho e lei de Amdahl · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/desempenho">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · O processador</p>
+<h1>Avaliação de desempenho e lei de Amdahl</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, item &quot;avaliação de desempenho&quot;. Patterson e Hennessy, Organização e Projeto de Computadores, seções 1.6 a 1.10</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Um processador A roda a 4 GHz; um B, a 3 GHz. Dá para dizer qual executa seu programa mais rápido? Que mais você precisaria saber?</p>
+</aside><h2>Passo 1: a equação de desempenho</h2>
+<p>Tempo de CPU = (número de instruções) × (ciclos por instrução, CPI) × (tempo de um ciclo)</p>
+<p>ou, como tempo de ciclo = 1/frequência,</p>
+<p>Tempo = instruções × CPI / frequência.</p>
+<table>
+<thead>
+<tr>
+<th>Fator</th>
+<th>Depende de</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Número de instruções</td>
+<td>algoritmo, linguagem, compilador, conjunto de instruções</td>
+</tr>
+<tr>
+<td>CPI</td>
+<td>organização do processador (pipeline, cache…) e mistura de instruções</td>
+</tr>
+<tr>
+<td>Frequência</td>
+<td>tecnologia e organização</td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>E então, A ou B?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Não dá para saber só pela frequência. Se B tiver CPI bem menor, ou executar menos instruções para o mesmo programa (outro conjunto de instruções ou compilador), B pode ganhar. Por exemplo: A com CPI 2, B com CPI 1,2, mesmo número de instruções: A leva 2/4 = 0,5 ns por instrução, B leva 1,2/3 = 0,4 ns. B é mais rápido.</p>
+</details></div><h2>Passo 2: CPI médio</h2>
+<p>Cada classe de instrução tem seu CPI. O CPI médio pondera pela frequência de cada classe:</p>
+<table>
+<thead>
+<tr>
+<th>Classe</th>
+<th>CPI</th>
+<th>Fração do programa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ULA</td>
+<td>1</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>Load/store</td>
+<td>2</td>
+<td>30%</td>
+</tr>
+<tr>
+<td>Desvio</td>
+<td>3</td>
+<td>20%</td>
+</tr>
+</tbody></table>
+<p>CPI médio = 1·0,5 + 2·0,3 + 3·0,2 = 0,5 + 0,6 + 0,6 = <strong>1,7</strong>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Esse programa tem 10⁹ instruções e roda a 2 GHz. Quanto tempo leva?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>10⁹ × 1,7 / (2 × 10⁹) = 0,85 s.</p>
+</details></div><h2>Passo 3: &quot;desempenho&quot; e &quot;X vezes mais rápido&quot;</h2>
+<p>Desempenho = 1/tempo. &quot;A é n vezes mais rápido que B&quot; quer dizer tempo_B / tempo_A = n.</p>
+<h2>Passo 4: lei de Amdahl</h2>
+<p>Você acelera <strong>só uma parte</strong> do programa. O ganho total é limitado pela parte que <strong>não</strong> foi acelerada:</p>
+<p>Tempo novo = (tempo afetado)/(fator de melhoria) + (tempo não afetado).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Um programa leva 100 s, dos quais 80 s em multiplicações. Quanto mais rápida precisa ficar a multiplicação para o programa rodar 4 vezes mais rápido (25 s)? E 5 vezes (20 s)?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>4 vezes: 25 = 80/n + 20, então 80/n = 5, n = 16. A multiplicação precisa ficar 16 vezes mais rápida.</p>
+<p>5 vezes: 20 = 80/n + 20, então 80/n = 0: impossível. Mesmo com multiplicação instantânea, sobram os 20 s do resto. O ganho máximo é 100/20 = 5 vezes, e nunca é alcançado.</p>
+</details></div><p>A forma geral, com fração f acelerada por um fator s:</p>
+<p>ganho = 1 / ((1 − f) + f/s), e o máximo (s → ∞) é 1/(1 − f).</p>
+<p>É a mesma conta que limita o ganho de usar muitos núcleos: a parte sequencial do programa vira o gargalo.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Usar MIPS (milhões de instruções por segundo) para comparar processadores diferentes. Um processador pode executar mais instruções por segundo e ainda assim terminar o programa depois, se precisar de muito mais instruções. A única medida confiável é o <strong>tempo</strong> de execução de programas reais.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva a lei de Amdahl com um exemplo da sua vida (você ficou muito rápido em uma parte de uma tarefa, mas o tempo total quase não mudou).</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Tempo = instruções × CPI / frequência. Frequência sozinha não decide.</li>
+<li>CPI médio = soma de CPI × fração de cada classe.</li>
+<li>Amdahl: ganho = 1/((1 − f) + f/s), máximo 1/(1 − f).</li>
+<li>Compare pelo tempo de programas reais.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="monociclo-e-multiciclo.html">← Processador monociclo e multiciclo</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<a class="prox" href="pipeline-e-hazards.html">Pipeline e hazards →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

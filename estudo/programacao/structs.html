@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Structs, ou como juntar dados que andam juntos · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/structs">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Revisão de Programação 1</p>
+<h1>Structs, ou como juntar dados que andam juntos</h1>
+<p class="material"><strong>No material:</strong> Slides de C de Prog 1, slides 45 a 50</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Você precisa guardar 100 alunos, cada um com nome, matrícula e nota. Como faria só com vetores? Quantos vetores seriam? O que pode dar errado ao ordenar por nota?</p>
+</aside><h2>Passo 1: o problema</h2>
+<p>Só com vetores, você teria três vetores paralelos: <code>nome[100]</code>, <code>matricula[100]</code>, <code>nota[100]</code>. O aluno <code>i</code> é a combinação <code>nome[i]</code>, <code>matricula[i]</code>, <code>nota[i]</code>. Se você ordena <code>nota</code> e esquece de trocar os outros dois, os dados se misturam: a nota de um vai para o outro.</p>
+<p>O <code>struct</code> junta as três coisas num tipo só.</p>
+<h2>Passo 2: declarar e usar</h2>
+<pre><code class="language-c">struct ponto {
+    float x;
+    float y;
+};
+
+int main(void) {
+    struct ponto p;
+    p.x = 3.0;
+    p.y = 4.0;
+    printf(&quot;(%.1f, %.1f)\n&quot;, p.x, p.y);
+    return 0;
+}
+</code></pre>
+<ul>
+<li><code>struct ponto</code> agora é um <strong>tipo</strong>, como <code>int</code>.</li>
+<li>Os campos são acessados com ponto: <code>p.x</code>.</li>
+</ul>
+<p>Com <code>typedef</code> você dá um nome curto ao tipo:</p>
+<pre><code class="language-c">typedef struct {
+    float x, y;
+} ponto_t;
+
+ponto_t a = {1.0, 2.0};
+</code></pre>
+<h2>Passo 3: struct em função</h2>
+<p>Struct <strong>é copiada</strong> quando vai como parâmetro (diferente de vetor). E pode ser devolvida por <code>return</code>:</p>
+<pre><code class="language-c">#include &lt;math.h&gt;
+
+float distancia(ponto_t a, ponto_t b)
+{
+    return sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+}
+</code></pre>
+<p>Lembre de compilar com <code>-lm</code> por causa do <code>sqrt</code>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Quanto dá <code>distancia</code> entre (0, 0) e (3, 4)?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>5, porque √(3² + 4²) = √25 = 5.</p>
+</details></div><h2>Passo 4: struct dentro de struct</h2>
+<p>O slide 49 monta um triângulo com três pontos:</p>
+<pre><code class="language-c">typedef struct {
+    ponto_t a, b, c;
+} triangulo_t;
+
+float perimetro(triangulo_t t)
+{
+    return distancia(t.a, t.b) + distancia(t.b, t.c) + distancia(t.c, t.a);
+}
+</code></pre>
+<p>Para acessar o <code>x</code> do primeiro vértice: <code>t.a.x</code>. Lê-se da esquerda para a direita: &quot;do triângulo t, o ponto a, a coordenada x&quot;.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Qual é o perímetro do triângulo com vértices (0, 0), (3, 0) e (3, 4)?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><ol start="12">
+<li>Os lados medem 3, 4 e 5.</li>
+</ol>
+</details></div><h2>Passo 5: vetor de structs</h2>
+<pre><code class="language-c">typedef struct {
+    char nome[50];
+    int matricula;
+    float nota;
+} aluno_t;
+
+aluno_t turma[100];
+turma[0].nota = 8.5;
+</code></pre>
+<p>Agora ordenar por nota troca o aluno <strong>inteiro</strong> de lugar, e os dados nunca se misturam.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Se <code>aluno_t</code> tem uma string de 50 bytes, um <code>int</code> e um <code>float</code>, e você passa um <code>aluno_t</code> por valor para uma função, o que é copiado?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>A struct inteira, incluindo os 50 bytes do nome (mais o <code>int</code>, o <code>float</code> e talvez alguns bytes de alinhamento). Com structs grandes, costuma-se passar um <strong>ponteiro</strong> para a struct, que copia só um endereço. Aí o acesso vira <code>p-&gt;nota</code>, que é o mesmo que <code>(*p).nota</code>. Isso volta na página de ponteiros.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Comparar structs com <code>==</code> não compila em C. É preciso comparar campo a campo.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escolha algo do seu dia que tenha vários dados juntos (um filme, uma música, um treino) e escreva o <code>typedef struct</code> dele no caderno, com pelo menos um campo string e um numérico.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li><code>struct</code> junta dados diferentes que descrevem uma coisa só.</li>
+<li>Campo com ponto (<code>p.x</code>); por ponteiro com seta (<code>ptr-&gt;x</code>).</li>
+<li>Struct é copiada ao passar para função; vetor não.</li>
+<li>Vetor de structs evita os vetores paralelos.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="vetores-e-strings.html">← Vetores e strings</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="ponteiros.html">Ponteiros →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

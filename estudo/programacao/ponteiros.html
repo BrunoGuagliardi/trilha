@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ponteiros · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/ponteiros">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Revisão de Programação 1</p>
+<h1>Ponteiros</h1>
+<p class="material"><strong>No material:</strong> Slides de C de Prog 1, slides 73 a 87</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Lembra da função <code>dobra(int x)</code> que não mudava <code>n</code>? Antes de ler, chute: o que precisaria mudar para ela funcionar?</p>
+</aside><h2>Passo 1: toda variável mora num endereço</h2>
+<p>A memória é uma rua enorme de casinhas numeradas, uma por byte. Quando você declara <code>int a = 10;</code>, o C reserva algumas casinhas (4, num <code>int</code> comum) e guarda 10 ali. O número da primeira casinha é o <strong>endereço</strong> de <code>a</code>.</p>
+<pre><code class="language-c">int a = 10;
+printf(&quot;%d\n&quot;, a);     /* o valor: 10 */
+printf(&quot;%p\n&quot;, (void *) &amp;a);    /* o endereço: algo como 0x7ffd5e8c */
+</code></pre>
+<p><code>&amp;a</code> lê-se &quot;o endereço de a&quot;.</p>
+<h2>Passo 2: ponteiro é uma variável que guarda endereço</h2>
+<pre><code class="language-c">int a = 10;
+int *p;       /* p é um ponteiro para int */
+p = &amp;a;       /* p guarda o endereço de a */
+*p = 20;      /* &quot;no endereço que p guarda, escreva 20&quot; */
+printf(&quot;%d\n&quot;, a);   /* 20 */
+</code></pre>
+<p>Dois símbolos, dois sentidos:</p>
+<table>
+<thead>
+<tr>
+<th>Escrito</th>
+<th>Lê-se</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&amp;a</code></td>
+<td>endereço de <code>a</code></td>
+<td>um endereço</td>
+</tr>
+<tr>
+<td><code>*p</code></td>
+<td>o que está no endereço guardado em <code>p</code></td>
+<td>um <code>int</code></td>
+</tr>
+</tbody></table>
+<p>O <code>*</code> na <strong>declaração</strong> (<code>int *p;</code>) só diz o tipo. O <code>*</code> numa <strong>expressão</strong> (<code>*p = 20</code>) quer dizer &quot;vá até lá&quot;.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>O que imprime?</p>
+<pre><code class="language-c">int a = 1, b = 2;
+int *p = &amp;a;
+*p = 5;
+p = &amp;b;
+*p = *p + 10;
+printf(&quot;%d %d\n&quot;, a, b);
+</code></pre>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>5 12</code>. Primeiro <code>p</code> aponta para <code>a</code> e escreve 5 lá. Depois <code>p</code> passa a apontar para <code>b</code>, e <code>*p = *p + 10</code> faz <code>b = 2 + 10</code>.</p>
+</details></div><h2>Passo 3: a função que muda a variável de fora</h2>
+<p>Agora o <code>dobra</code> funciona (slide 78):</p>
+<pre><code class="language-c">void dobra(int *x)
+{
+    *x = *x * 2;
+}
+
+int main(void) {
+    int n = 5;
+    dobra(&amp;n);
+    printf(&quot;%d\n&quot;, n);   /* 10 */
+    return 0;
+}
+</code></pre>
+<p>O C continua passando cópia, mas a cópia agora é do <strong>endereço</strong>. Com o endereço, a função consegue ir até o <code>n</code> original.</p>
+<p>É exatamente por isso que o <code>scanf</code> pede <code>&amp;n</code>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Escreva no papel <code>void troca(int *a, int *b)</code> que troca os valores de duas variáveis. Por que <code>void troca(int a, int b)</code> não serve?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><pre><code class="language-c">void troca(int *a, int *b)
+{
+    int aux = *a;
+    *a = *b;
+    *b = aux;
+}
+</code></pre>
+<p>Chama-se com <code>troca(&amp;x, &amp;y);</code>. A versão sem ponteiros trocaria só as cópias, e <code>x</code> e <code>y</code> ficariam iguais.</p>
+</details></div><h2>Passo 4: ponteiros e vetores são primos</h2>
+<p>O nome de um vetor, numa expressão, vira o endereço do primeiro elemento:</p>
+<pre><code class="language-c">int v[3] = {10, 20, 30};
+int *p = v;          /* o mesmo que p = &amp;v[0] */
+printf(&quot;%d\n&quot;, *(p + 1));   /* 20 */
+</code></pre>
+<p><strong>Aritmética de ponteiros</strong> (slide 79): <code>p + 1</code> não soma 1 byte; soma <strong>o tamanho de um <code>int</code></strong>. O C sabe o tipo apontado e anda de elemento em elemento. Por isso <code>v[i]</code> é o mesmo que <code>*(v + i)</code>.</p>
+<p>E por isso o vetor &quot;não é copiado&quot; ao ir para uma função: o que vai é o endereço do começo.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Nos slides 85 e 86, um <code>void *p</code> aponta para um vetor de <code>int</code> com 0, 1, 2, …, e o laço faz <code>p = p + 1</code> e imprime <code>*(int *)p</code>. Sai 0, 16777216, 65536, 256, 1, … Por que só 0, 1 e 2 aparecem certos, e de 4 em 4 linhas?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Num <code>void *</code>, o gcc soma de 1 em 1 <strong>byte</strong> (não sabe o tamanho do tipo). Cada <code>int</code> ocupa 4 bytes, então o ponteiro só cai no começo de um inteiro a cada 4 voltas. Nas outras, lê 4 bytes &quot;atravessados&quot; entre dois inteiros, e sai um número sem sentido. O slide 87 corrige de dois jeitos: somando <code>sizeof(int)</code> ou convertendo para <code>(int *)</code> antes de somar 1. Os valores estranhos (16777216 = 2²⁴) vêm da ordem em que o PC guarda os bytes (<em>little endian</em>), assunto de Arquitetura.</p>
+</details></div><h2>Passo 5: ponteiro para struct e a seta</h2>
+<pre><code class="language-c">typedef struct { float x, y; } ponto_t;
+
+void move(ponto_t *p, float dx)
+{
+    p-&gt;x = p-&gt;x + dx;     /* p-&gt;x é o mesmo que (*p).x */
+}
+</code></pre>
+<h2>Passo 6: <code>void *</code> e <code>NULL</code></h2>
+<ul>
+<li><code>void *</code> é um ponteiro &quot;genérico&quot;: guarda qualquer endereço, mas não dá para usar <code>*</code> nele sem converter antes. O <code>malloc</code> devolve <code>void *</code>.</li>
+<li><code>NULL</code> é o endereço &quot;nenhum lugar&quot;. Um ponteiro que ainda não aponta para nada deve valer <code>NULL</code>, e é bom conferir antes de usar.</li>
+</ul>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Ponteiro não inicializado (<code>int *p; *p = 3;</code>) aponta para um lugar aleatório. Pode travar (<em>segmentation fault</em>) ou, pior, estragar outra variável em silêncio. Inicialize com <code>NULL</code> ou com um endereço válido.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe as caixinhas: <code>a</code> com o valor 10 e endereço 1000, e <code>p</code> com o valor 1000. Faça uma seta de <code>p</code> para <code>a</code>. Embaixo, escreva o que <code>p</code>, <code>*p</code> e <code>&amp;p</code> significam, com suas palavras.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li><code>&amp;x</code> dá o endereço; <code>*p</code> vai até o endereço.</li>
+<li>Para uma função mudar uma variável de fora, passe o endereço.</li>
+<li><code>v[i]</code> é <code>*(v + i)</code>; <code>p + 1</code> anda um elemento, não um byte.</li>
+<li><code>p-&gt;campo</code> é <code>(*p).campo</code>.</li>
+<li>Ponteiro sem rumo deve ser <code>NULL</code>.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="structs.html">← Structs, ou como juntar dados que andam juntos</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="memoria-e-malloc.html">Memória dinâmica (malloc e free) →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

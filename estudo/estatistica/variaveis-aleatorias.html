@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Variáveis aleatórias, binomial e Poisson · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="estatistica/variaveis-aleatorias">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Introdução à Estatística</a></nav>
+<main>
+<article>
+<p class="materia-tag">Introdução à Estatística · III. Probabilidade</p>
+<h1>Variáveis aleatórias, binomial e Poisson</h1>
+<p class="material"><strong>No material:</strong> Ficha CE009, item III (funções de probabilidade e distribuição acumulada, esperança, variância, principais distribuições). Bussab e Morettin, cap. 6</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Um jogo: você paga R$ 2, joga um dado e ganha R$ 6 se sair 6. Vale a pena jogar muitas vezes? Calcule quanto você ganha ou perde, em média, por rodada.</p>
+</aside><h2>Passo 1: variável aleatória é um número que sai de um sorteio</h2>
+<p>Uma <strong>variável aleatória</strong> X associa um número a cada resultado. &quot;Número de caras em 3 moedas&quot; é uma VA que vale 0, 1, 2 ou 3.</p>
+<p>A <strong>função de probabilidade</strong> diz P(X = x) para cada valor:</p>
+<table>
+<thead>
+<tr>
+<th>x</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P(X = x)</td>
+<td>1/8</td>
+<td>3/8</td>
+<td>3/8</td>
+<td>1/8</td>
+</tr>
+</tbody></table>
+<p>A <strong>função de distribuição acumulada</strong> é F(x) = P(X ≤ x). Aqui, F(1) = 1/8 + 3/8 = 1/2.</p>
+<h2>Passo 2: esperança, a média de longo prazo</h2>
+<p>E(X) = ∑ x·P(X = x).</p>
+<p>Moedas: E(X) = 0·1/8 + 1·3/8 + 2·3/8 + 3·1/8 = 12/8 = 1,5.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>E o jogo do dado?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Seu lucro numa rodada é +4 (ganhou 6, pagou 2) com probabilidade 1/6, e −2 com probabilidade 5/6.</p>
+<p>E(lucro) = 4·(1/6) − 2·(5/6) = 4/6 − 10/6 = −1. Você perde, em média, R$ 1 por rodada. Não vale a pena: depois de 100 rodadas, espera-se ter perdido cerca de R$ 100.</p>
+</details></div><h2>Passo 3: variância de uma VA</h2>
+<p>Var(X) = E[(X − E(X))²] = E(X²) − [E(X)]².</p>
+<p>Moedas: E(X²) = 0·1/8 + 1·3/8 + 4·3/8 + 9·1/8 = 24/8 = 3. Var(X) = 3 − 1,5² = 0,75.</p>
+<p>Regras úteis: E(aX + b) = a·E(X) + b, Var(aX + b) = a²·Var(X). E, se X e Y são <strong>independentes</strong>, Var(X + Y) = Var(X) + Var(Y).</p>
+<h2>Passo 4: a binomial</h2>
+<p>Repita n vezes, de forma independente, uma tentativa com probabilidade p de &quot;sucesso&quot;. X = número de sucessos. Então X ~ Binomial(n, p):</p>
+<p>P(X = k) = C(n, k)·pᵏ·(1 − p)ⁿ⁻ᵏ</p>
+<p>E(X) = np e Var(X) = np(1 − p).</p>
+<p>De onde vem? Cada sequência específica com k sucessos tem probabilidade pᵏ(1 − p)ⁿ⁻ᵏ, e há C(n, k) maneiras de escolher <strong>quais</strong> tentativas são os sucessos (Discreta, coeficientes binomiais).</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Uma prova tem 10 questões de V ou F, e você chuta todas. Qual é a probabilidade de acertar exatamente 7? E a média de acertos?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>X ~ Binomial(10; 0,5). P(X = 7) = C(10, 7)·0,5¹⁰ = 120/1024 ≈ 0,117. Média: 10·0,5 = 5 acertos.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Um servidor falha num dia com probabilidade 0,02, independente dos outros dias. Em 30 dias, qual é a probabilidade de não haver nenhuma falha?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>P(X = 0) = 0,98³⁰ ≈ 0,545. Cerca de 55%. (Ou seja, 45% de chance de pelo menos uma falha no mês.)</p>
+</details></div><h2>Passo 5: a Poisson</h2>
+<p>Conta <strong>eventos raros num intervalo</strong> (de tempo, de espaço): requisições por segundo, erros por página. Se em média acontecem λ eventos por intervalo:</p>
+<p>P(X = k) = e^(−λ)·λᵏ/k!, com E(X) = Var(X) = λ.</p>
+<p>Ela também aproxima a binomial quando n é grande e p é pequeno, com λ = np.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Um site recebe em média 3 pedidos de suporte por hora. Qual é a probabilidade de uma hora sem nenhum pedido?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>P(X = 0) = e⁻³ ≈ 0,0498. Cerca de 5%.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Usar binomial quando as tentativas não são independentes ou p muda. Tirar cartas de um baralho <strong>sem</strong> devolver não é binomial (é hipergeométrica): a probabilidade muda a cada carta.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Invente um jogo de azar e calcule o valor esperado do lucro. Ajuste o prêmio para o jogo ficar &quot;justo&quot; (esperança zero).</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>VA = número que sai de um sorteio. P(X = x) e F(x) = P(X ≤ x).</li>
+<li>E(X) = ∑xP(X = x). Var(X) = E(X²) − E(X)².</li>
+<li>Binomial(n, p): C(n,k)pᵏ(1−p)ⁿ⁻ᵏ; média np; variância np(1−p).</li>
+<li>Poisson(λ): eventos raros; média = variância = λ.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="probabilidade.html">← Probabilidade: regras, condicional e Bayes</a>
+<a class="cima" href="index.html">Introdução à Estatística</a>
+<a class="prox" href="normal-e-tcl.html">Distribuição normal e Teorema Central do Limite →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

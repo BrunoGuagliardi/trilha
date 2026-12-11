@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recorrências resolvidas por iteração · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/recorrencias">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte II. Recorrências</p>
+<h1>Recorrências resolvidas por iteração</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 18 e 19 (p. 57 a 76), Teorema 29. Exercícios: apêndice A.6.1</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Um algoritmo, para resolver um problema de tamanho n, faz n operações e depois chama a si mesmo com tamanho n − 1. Com tamanho 0, não faz nada. Quantas operações faz no total com n = 5? E com n qualquer?</p>
+</aside><h2>Passo 1: o que é uma recorrência</h2>
+<p>Uma recorrência define f(n) a partir de valores anteriores, mais condições iniciais. É uma descrição recursiva, e o objetivo agora é achar uma <strong>fórmula fechada</strong>: uma expressão que calcula f(n) direto, sem recursão.</p>
+<h2>Passo 2: resolver &quot;abrindo&quot; (iteração)</h2>
+<p>O algoritmo do &quot;Antes de ler, tente&quot;: f(0) = 0 e f(n) = f(n − 1) + n.</p>
+<p>Abra uma vez, duas, três, até ver o padrão:</p>
+<p>f(n) = f(n − 1) + n
+= f(n − 2) + (n − 1) + n
+= f(n − 3) + (n − 2) + (n − 1) + n
+= …
+= f(n − k) + (n − k + 1) + … + n</p>
+<p>Pare quando chegar na condição inicial: k = n.</p>
+<p>f(n) = f(0) + 1 + 2 + … + n = n(n + 1)/2.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Então, com n = 5, quantas operações?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>5·6/2 = 15 (5 + 4 + 3 + 2 + 1).</p>
+</details></div><p>O roteiro é sempre:</p>
+<ol>
+<li>Abra até ver o padrão depois de k passos.</li>
+<li>Escreva o padrão em função de k (com um somatório, em geral).</li>
+<li>Escolha o k que leva à condição inicial.</li>
+<li>Resolva o somatório.</li>
+<li><strong>Confira</strong> com valores pequenos (e, para ter certeza, prove por indução).</li>
+</ol>
+<h2>Passo 3: quando o tamanho cai pela metade</h2>
+<p>f(1) = 0 e f(n) = f(⌊n/2⌋) + 1 para n &gt; 1.</p>
+<p>Abrindo, com a ajuda de ⌊⌊n/2⌋/2⌋ = ⌊n/4⌋:</p>
+<p>f(n) = f(⌊n/2⌋) + 1 = f(⌊n/4⌋) + 2 = … = f(⌊n/2ᵏ⌋) + k.</p>
+<p>Chega em f(1) quando ⌊n/2ᵏ⌋ = 1, isto é, k = ⌊lg n⌋ (página de funções iteradas). Logo f(n) = ⌊lg n⌋.</p>
+<p>É a recorrência da <strong>busca binária</strong>: cada passo corta o intervalo pela metade.</p>
+<h2>Passo 4: quando há multiplicação</h2>
+<p>f(0) = 0 e f(n) = 2f(n − 1) + 1 (Torres de Hanói).</p>
+<p>f(n) = 2f(n−1) + 1
+= 2(2f(n−2) + 1) + 1 = 4f(n−2) + 2 + 1
+= 8f(n−3) + 4 + 2 + 1
+= 2ᵏf(n−k) + (2ᵏ⁻¹ + … + 2 + 1)
+= 2ᵏf(n−k) + 2ᵏ − 1.</p>
+<p>Com k = n: f(n) = 2ⁿ·0 + 2ⁿ − 1 = 2ⁿ − 1.</p>
+<p>O Teorema 29 das notas generaliza esse roteiro para recorrências da forma f(n) = m(n)·f(h(n)) + s(n): a fórmula fechada sai com um somatório de produtos.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Resolva por iteração: f(0) = 3 e f(n) = f(n − 1) + 2n − 1 para n ≥ 1. Confira com n = 2.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>f(n) = f(0) + ∑ᵢ₌₁ⁿ (2i − 1) = 3 + n² (a soma dos n primeiros ímpares é n²).</p>
+<p>Conferindo: f(1) = 3 + 1 = 4, f(2) = 4 + 3 = 7. E 3 + 2² = 7. Confere.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Resolva para n potência de 2: f(1) = 1 e f(n) = 2f(n/2) + n.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>f(n) = 2f(n/2) + n = 4f(n/4) + 2n = 8f(n/8) + 3n = 2ᵏf(n/2ᵏ) + kn.</p>
+<p>Com n/2ᵏ = 1, k = lg n: f(n) = n·f(1) + n lg n = n lg n + n.</p>
+<p>Conferindo: f(2) = 2·1 + 2 = 4 e 2·1 + 2 = 4. f(4) = 2·4 + 4 = 12 e 4·2 + 4 = 12. É a recorrência do <em>merge sort</em>.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Parar de abrir cedo demais e &quot;adivinhar&quot; o padrão com só um passo. Abra pelo menos três vezes. E sempre confira a fórmula final com n = 0, 1, 2: a maioria dos erros é de ±1 no limite do somatório.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva os 5 passos do roteiro com suas palavras e resolva, ao lado, f(0) = 1, f(n) = 3f(n − 1). (Resposta esperada: 3ⁿ. Confira você mesmo.)</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Recorrência = descrição recursiva; objetivo = fórmula fechada.</li>
+<li>Iteração: abrir k vezes, achar o padrão, escolher k para chegar à condição inicial, resolver o somatório, conferir.</li>
+<li>f(n) = f(n−1) + n ⇒ n(n+1)/2. f(n) = f(⌊n/2⌋) + 1 ⇒ ⌊lg n⌋. f(n) = 2f(n−1) + 1 ⇒ 2ⁿ − 1.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="funcoes-iteradas.html">← Funções iteradas</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="recorrencias-lineares-homogeneas.html">Recorrências lineares homogêneas →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

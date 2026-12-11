@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Entrada e saída, interrupções e barramentos · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/entrada-saida">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · Memória e E/S</p>
+<h1>Entrada e saída, interrupções e barramentos</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, item &quot;entrada/saída, interrupções e barramentos&quot;. Patterson e Hennessy, Organização e Projeto de Computadores, cap. 5 e 6 (seções de E/S; a numeração muda entre edições)</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>O processador executa bilhões de instruções por segundo. Você digita umas 5 teclas por segundo. Como o processador &quot;fica sabendo&quot; de cada tecla sem desperdiçar tempo?</p>
+</aside><h2>Passo 1: como o processador fala com um dispositivo</h2>
+<p>Os dispositivos (teclado, disco, rede) têm <strong>registradores de controle e de dados</strong>. O processador os acessa de dois jeitos:</p>
+<ul>
+<li><strong>E/S mapeada em memória</strong>: alguns endereços não são memória, são registradores do dispositivo. Um <code>sw</code> nesse endereço manda um comando; um <code>lw</code> lê o estado. (É o mais comum, inclusive no MIPS.)</li>
+<li><strong>Instruções especiais de E/S</strong>: instruções próprias, como <code>in</code> e <code>out</code> no x86.</li>
+</ul>
+<h2>Passo 2: três formas de esperar o dispositivo</h2>
+<table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Como</th>
+<th>Bom para</th>
+<th>Problema</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><em>Polling</em> (consulta)</td>
+<td>o processador pergunta de tempos em tempos &quot;tem dado?&quot;</td>
+<td>dispositivos muito rápidos ou sistemas simples</td>
+<td>gasta ciclos perguntando à toa</td>
+</tr>
+<tr>
+<td>Interrupção</td>
+<td>o dispositivo <strong>avisa</strong> o processador quando tem algo</td>
+<td>teclado, rede, eventos raros</td>
+<td>cada aviso tem um custo (salvar estado, trocar de contexto)</td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>um controlador copia blocos inteiros entre dispositivo e memória sozinho, e só interrompe no fim</td>
+<td>disco, rede, transferências grandes</td>
+<td>precisa de hardware extra e cuidado com a cache</td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>E então, como o teclado avisa?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Por <strong>interrupção</strong>. O processador trabalha em outras coisas; quando uma tecla é apertada, o controlador do teclado ativa um sinal de interrupção. O processador termina a instrução atual, salva o estado, pula para o tratador do sistema operacional, lê a tecla e volta ao que estava fazendo.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Um disco entrega 100 MB/s em blocos de 4 KB. Por que não usar uma interrupção por <strong>byte</strong>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Seriam 100 milhões de interrupções por segundo, cada uma custando centenas de ciclos: o processador não faria mais nada. Com DMA, o controlador copia o bloco de 4 KB inteiro para a memória e interrompe uma vez por bloco: cerca de 25 mil interrupções por segundo (100 MB / 4 KB, aproximadamente).</p>
+</details></div><h2>Passo 3: interrupção e exceção</h2>
+<p>As duas fazem o processador parar o que está fazendo e desviar para o sistema operacional. A diferença é a origem:</p>
+<ul>
+<li><strong>Exceção</strong>: vem de <strong>dentro</strong>, causada pela instrução atual (overflow, divisão por zero, falta de página).</li>
+<li><strong>Interrupção</strong>: vem de <strong>fora</strong>, de um dispositivo, sem relação com a instrução atual.</li>
+</ul>
+<p>(Alguns livros usam &quot;interrupção&quot; para as duas; confira a convenção do professor.)</p>
+<h2>Passo 4: barramentos</h2>
+<p>Um <strong>barramento</strong> é um conjunto de fios compartilhados que liga componentes, com regras de quem fala quando. Tem linhas de <strong>dados</strong>, de <strong>endereço</strong> e de <strong>controle</strong>.</p>
+<p>Hoje, as ligações rápidas tendem a ser <strong>ponto a ponto</strong> e seriais (como o PCI Express, com &quot;pistas&quot; independentes), em vez de um barramento paralelo compartilhado, porque fios paralelos longos e rápidos sofrem com interferência e diferenças de tempo entre os fios.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Confundir largura de banda com latência. Um caminhão cheio de HDs atravessando o país tem largura de banda enorme e latência de dias. Para E/S, as duas importam, e cada aplicação sofre mais com uma delas.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Faça uma analogia sua para <em>polling</em>, interrupção e DMA (por exemplo: ficar olhando o celular a cada minuto, deixar o som da notificação ligado, pedir para alguém resolver tudo e só te avisar no fim).</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>E/S mapeada em memória: <code>lw</code>/<code>sw</code> em endereços de dispositivos.</li>
+<li><em>Polling</em> pergunta; interrupção avisa; DMA transfere sozinho e avisa no fim.</li>
+<li>Exceção vem da instrução; interrupção vem de fora.</li>
+<li>Barramentos compartilhados deram lugar a ligações ponto a ponto seriais.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="superescalar-e-energia.html">← Superescalar, alto desempenho e energia</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<a class="prox" href="hierarquia-de-memoria-e-cache.html">Hierarquia de memória e cache →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

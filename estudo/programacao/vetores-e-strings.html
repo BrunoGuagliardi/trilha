@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vetores e strings · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/vetores-e-strings">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Revisão de Programação 1</p>
+<h1>Vetores e strings</h1>
+<p class="material"><strong>No material:</strong> Slides de C de Prog 1, slides 51 a 62</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>O slide 53 mostra um programa que funciona com 6 números e explode com 20, com a mensagem <code>*** stack smashing detected ***</code>. Antes de ler: o que você acha que aconteceu?</p>
+</aside><h2>Passo 1: vetor é uma fila de caixas iguais</h2>
+<pre><code class="language-c">int v[5];        /* 5 inteiros, um do lado do outro na memória */
+v[0] = 10;       /* o primeiro é o 0 */
+v[4] = 50;       /* o último é o 4, não o 5 */
+</code></pre>
+<p>Um vetor de tamanho <code>N</code> vai de <code>v[0]</code> até <code>v[N-1]</code>.</p>
+<p>O jeito padrão de percorrer:</p>
+<pre><code class="language-c">#define TAM 5
+int i, v[TAM];
+for (i = 0; i &lt; TAM; i++)
+    v[i] = i * i;
+</code></pre>
+<p>Repare no <code>&lt;</code> (e não <code>&lt;=</code>): com <code>i &lt;= TAM</code>, a última volta escreve em <code>v[5]</code>, que <strong>não existe</strong>.</p>
+<h2>Passo 2: C não confere o índice</h2>
+<p>Escrever em <code>v[5]</code> num vetor de 5 posições <strong>compila e roda</strong>. O C escreve na memória logo depois do vetor, por cima do que estiver lá: outra variável, ou dados de controle da função.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Então o que aconteceu no slide 53?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>O programa tinha um vetor de tamanho fixo pequeno (menor que 20) e leu 20 números para dentro dele, sem conferir o limite. Os números a mais foram escritos por cima da pilha, incluindo uma &quot;sentinela&quot; que o gcc coloca para detectar isso. Na saída da função, a sentinela estava alterada, e o programa abortou com <em>stack smashing detected</em>. Com 6 números ainda cabia.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Às vezes escrever fora do vetor <strong>não</strong> dá erro nenhum e o programa parece funcionar. Isso é pior: o bug fica escondido. O <code>valgrind</code> e a opção <code>-fsanitize=address</code> do gcc ajudam a achar esse tipo de erro (página de teste e depuração).</p>
+</aside><h2>Passo 3: vetor em função</h2>
+<pre><code class="language-c">int soma(int v[], int n)
+{
+    int i, s = 0;
+    for (i = 0; i &lt; n; i++)
+        s += v[i];
+    return s;
+}
+</code></pre>
+<p>Dois detalhes que caem em prova:</p>
+<ol>
+<li>A função <strong>não sabe</strong> o tamanho do vetor. Por isso passamos <code>n</code> junto.</li>
+<li>Vetor <strong>não é copiado</strong> quando vai para a função (slide 51). A função recebe o endereço do começo. Se ela mudar <code>v[0]</code>, muda o vetor original. A página de ponteiros explica por quê.</li>
+</ol>
+<h2>Passo 4: <code>char</code> é um número pequeno</h2>
+<pre><code class="language-c">char c = &#39;A&#39;;
+printf(&quot;%c %d\n&quot;, c, c);     /* A 65 */
+printf(&quot;%c\n&quot;, c + 1);       /* B */
+</code></pre>
+<p>Cada caractere é guardado como um número da tabela ASCII. <code>&#39;0&#39;</code> é 48, <code>&#39;A&#39;</code> é 65, <code>&#39;a&#39;</code> é 97.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Se <code>c</code> contém um dígito, como <code>&#39;7&#39;</code>, como obter o número 7?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>c - &#39;0&#39;</code>. Como os dígitos são consecutivos na tabela ASCII, <code>&#39;7&#39; - &#39;0&#39;</code> = 55 − 48 = 7. Essa conta aparece o tempo todo em Prog 2 para converter texto em número.</p>
+</details></div><h2>Passo 5: string é um vetor de <code>char</code> com um <code>&#39;\0&#39;</code> no fim</h2>
+<pre><code class="language-c">char s[3] = &quot;oi&quot;;      /* guarda &#39;o&#39;, &#39;i&#39;, &#39;\0&#39; */
+</code></pre>
+<p>O <code>&#39;\0&#39;</code> (caractere de valor zero) marca <strong>onde a string acaba</strong>. Todas as funções de string param quando o encontram. Por isso &quot;oi&quot; precisa de <strong>3</strong> posições, não 2 (slide 56).</p>
+<p>Funções de <code>&lt;string.h&gt;</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Função</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>strlen(s)</code></td>
+<td>conta os caracteres antes do <code>&#39;\0&#39;</code></td>
+</tr>
+<tr>
+<td><code>strcpy(destino, origem)</code></td>
+<td>copia a origem para o destino</td>
+</tr>
+<tr>
+<td><code>strcmp(a, b)</code></td>
+<td>0 se iguais; negativo se <code>a</code> vem antes em ordem; positivo se depois</td>
+</tr>
+<tr>
+<td><code>strcat(destino, origem)</code></td>
+<td>gruda a origem no fim do destino</td>
+</tr>
+</tbody></table>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p><code>if (a == b)</code> com strings compara <strong>endereços</strong>, não o texto. Para comparar texto, <code>if (strcmp(a, b) == 0)</code>.</p>
+</aside><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p><code>strcpy</code> e <code>strcat</code> não sabem o tamanho do destino. Se a origem for maior, escrevem por cima de outras variáveis (o bug &quot;aaaaabbbbb&quot; dos slides 59 a 61). Em Prog 2 vamos usar <code>strncpy</code>, <code>snprintf</code> e conferir tamanhos.</p>
+</aside><div class="pergunta"><div class="rotulo">Autoteste 3</div><p><code>char nome[10];</code> Qual é o maior nome que cabe com segurança?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>9 letras. A décima posição fica para o <code>&#39;\0&#39;</code>.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Quanto vale <code>strlen(&quot;casa&quot;)</code> e quantos bytes <code>&quot;casa&quot;</code> ocupa na memória?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>strlen</code> dá 4; a string ocupa 5 bytes (4 letras + <code>&#39;\0&#39;</code>).</p>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe a memória de <code>char s[6] = &quot;gato&quot;;</code> em 6 caixinhas, com o que há em cada uma. Depois desenhe o que acontece com <code>strcpy(s, &quot;cachorro&quot;);</code> e marque com X as caixas que não eram de <code>s</code>.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Vetor de N posições: índices de 0 a N−1. C não confere limites.</li>
+<li>Vetor passado para função não é copiado; mande o tamanho junto.</li>
+<li><code>char</code> é número. <code>c - &#39;0&#39;</code> converte dígito.</li>
+<li>String = vetor de <code>char</code> terminado em <code>&#39;\0&#39;</code>. Reserve espaço para ele.</li>
+<li>Compare strings com <code>strcmp</code>, nunca com <code>==</code>.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="funcoes-e-escopo.html">← Funções e escopo</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="structs.html">Structs, ou como juntar dados que andam juntos →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

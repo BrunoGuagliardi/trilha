@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Memória dinâmica (malloc e free) · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/memoria-e-malloc">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Revisão de Programação 1</p>
+<h1>Memória dinâmica (malloc e free)</h1>
+<p class="material"><strong>No material:</strong> Slides de C de Prog 1, slides 88 a 104</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Você quer ler <code>n</code> números, mas só descobre o <code>n</code> quando o programa já está rodando. Com <code>int v[100];</code> o que pode dar errado? E se o usuário digitar <code>n = 1000000</code>?</p>
+</aside><h2>Passo 1: as regiões da memória de um programa</h2>
+<p>Quando um programa roda, a memória dele é dividida mais ou menos assim (slide 89):</p>
+<table>
+<thead>
+<tr>
+<th>Região</th>
+<th>O que guarda</th>
+<th>Quem cuida</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Código (<em>text</em>)</td>
+<td>as instruções do programa</td>
+<td>o sistema</td>
+</tr>
+<tr>
+<td>Dados (<em>data</em>, <em>bss</em>)</td>
+<td>variáveis globais e <code>static</code></td>
+<td>o sistema, do começo ao fim</td>
+</tr>
+<tr>
+<td>Pilha (<em>stack</em>)</td>
+<td>variáveis locais e parâmetros</td>
+<td>automático: nasce e morre com a função</td>
+</tr>
+<tr>
+<td><em>Heap</em></td>
+<td>o que você pede com <code>malloc</code></td>
+<td><strong>você</strong>: pede e devolve</td>
+</tr>
+</tbody></table>
+<p>A pilha é pequena (alguns megabytes, em geral). Um vetor local gigante pode estourá-la.</p>
+<h2>Passo 2: pedir memória com <code>malloc</code></h2>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int n, i;
+int *v;
+scanf(&quot;%d&quot;, &amp;n);
+v = malloc(n * sizeof(int));
+if (v == NULL) {
+    fprintf(stderr, &quot;sem memória\n&quot;);
+    exit(1);
+}
+for (i = 0; i &lt; n; i++)
+    v[i] = i;
+free(v);
+v = NULL;
+</code></pre>
+<p>Linha a linha:</p>
+<ol>
+<li><code>malloc(n * sizeof(int))</code> pede <strong>bytes</strong>. <code>sizeof(int)</code> diz quantos bytes um <code>int</code> ocupa (em geral 4). Para <code>n</code> inteiros, <code>n * sizeof(int)</code>.</li>
+<li>O <code>malloc</code> devolve o endereço do começo do bloco, ou <code>NULL</code> se não houver memória. <strong>Sempre confira</strong>.</li>
+<li>Depois disso, <code>v</code> funciona como um vetor: <code>v[i]</code>.</li>
+<li><code>free(v)</code> devolve a memória. Depois do <code>free</code>, o endereço em <code>v</code> não vale mais; pôr <code>NULL</code> evita usá-lo por engano.</li>
+</ol>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Quantos bytes pede <code>malloc(10 * sizeof(double))</code>, sabendo que um <code>double</code> tem 8 bytes?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>80 bytes.</p>
+</details></div><h2>Passo 3: os três erros clássicos</h2>
+<table>
+<thead>
+<tr>
+<th>Erro</th>
+<th>O que é</th>
+<th>O que acontece</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vazamento (<em>leak</em>)</td>
+<td>esquecer o <code>free</code></td>
+<td>o programa vai acumulando memória que não usa mais</td>
+</tr>
+<tr>
+<td>Uso depois do <code>free</code></td>
+<td>usar <code>v[0]</code> depois de <code>free(v)</code></td>
+<td>comportamento indefinido: às vezes funciona, às vezes quebra</td>
+</tr>
+<tr>
+<td><em>Double free</em></td>
+<td>dar <code>free</code> duas vezes no mesmo bloco</td>
+<td>em geral, o programa aborta</td>
+</tr>
+</tbody></table>
+<p>O <code>valgrind</code> acha os três (slide 98). Em Prog 2 ele vira seu melhor amigo.</p>
+<h2>Passo 4: funções que alocam</h2>
+<p>Uma função pode alocar e devolver o endereço:</p>
+<pre><code class="language-c">int *cria_vetor(int n)
+{
+    int *v = malloc(n * sizeof(int));
+    return v;       /* pode devolver: o heap não morre com a função */
+}
+</code></pre>
+<p>Compare com o erro clássico:</p>
+<pre><code class="language-c">int *cria_errado(void)
+{
+    int v[10];
+    return v;       /* ERRADO: v mora na pilha e morre aqui */
+}
+</code></pre>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Os slides 101 e 102 mostram <code>void liberavetor(int *vet) { free(vet); vet = NULL; }</code> com o comentário &quot;o valor de vet não vai ser alterado&quot;. Por quê?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Porque <code>vet</code> dentro da função é uma <strong>cópia</strong> do ponteiro (passagem por cópia, de novo). O <code>free</code> funciona, porque a cópia tem o mesmo endereço. Mas <code>vet = NULL</code> só zera a cópia. O ponteiro de quem chamou continua com o endereço velho. As alternativas dos slides 103 e 104: passar <code>int **vet</code> e fazer <code>*vet = NULL</code>, ou fazer a função devolver <code>NULL</code> e escrever <code>v = liberavetor(v);</code>.</p>
+</details></div><h2>Passo 5: <code>calloc</code>, <code>realloc</code>, <code>memcpy</code></h2>
+<ul>
+<li><code>calloc(n, sizeof(int))</code>: igual ao <code>malloc</code>, mas zera a memória.</li>
+<li><code>realloc(v, novo_tamanho)</code>: aumenta ou diminui um bloco. Pode <strong>mudar o endereço</strong>; por isso: <code>tmp = realloc(v, ...); if (tmp) v = tmp;</code>.</li>
+<li><code>memcpy(destino, origem, bytes)</code>: copia bytes de um lugar para outro (slide 97).</li>
+</ul>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p><code>v = realloc(v, ...)</code> direto: se o <code>realloc</code> falhar, devolve <code>NULL</code>, e você perde o único endereço que tinha do bloco antigo (vazamento). Use uma variável temporária.</p>
+</aside><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Para cada linha, diga se é pilha, heap ou dados:</p>
+<ol>
+<li><code>int x;</code> dentro da <code>main</code></li>
+<li><code>int *p = malloc(sizeof(int));</code> (onde mora <code>p</code>? e <code>*p</code>?)</li>
+<li><code>int contador;</code> fora de todas as funções</li>
+</ol>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><ol>
+<li>Pilha (local da <code>main</code>).</li>
+<li><code>p</code> (o ponteiro) mora na pilha; o inteiro para o qual ele aponta (<code>*p</code>) mora no heap.</li>
+<li>Dados (global; no <em>bss</em>, porque começa zerado).</li>
+</ol>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe as quatro regiões como uma pilha de caixas (como no slide 89) e coloque dentro de cada uma um exemplo de variável de um programa seu.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Pilha: automática e pequena. Heap: grande e manual.</li>
+<li><code>malloc</code> pede bytes; confira <code>NULL</code>; <code>free</code> devolve; zere o ponteiro depois.</li>
+<li>Pode devolver endereço do heap; nunca de variável local.</li>
+<li><code>valgrind</code> acha vazamento, uso depois do <code>free</code> e <em>double free</em>.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="ponteiros.html">← Ponteiros</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="modulos-e-make.html">Módulos, .h e make →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

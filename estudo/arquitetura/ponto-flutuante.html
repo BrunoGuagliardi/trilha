@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ponto flutuante (IEEE 754) · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="arquitetura/ponto-flutuante">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Arquitetura de Computadores</a></nav>
+<main>
+<article>
+<p class="materia-tag">Arquitetura de Computadores · Representação e aritmética</p>
+<h1>Ponto flutuante (IEEE 754)</h1>
+<p class="material"><strong>No material:</strong> Ficha CI1212, item &quot;aritmética de ponto flutuante&quot;. Patterson e Hennessy, Organização e Projeto de Computadores, seção 3.5</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Em C, <code>0.1 + 0.2 == 0.3</code> dá <strong>falso</strong>. Antes de ler: por quê?</p>
+</aside><h2>Passo 1: notação científica em binário</h2>
+<p>Em decimal, 6.500.000 = 6,5 × 10⁶. Em binário, faz-se o mesmo com potências de 2:</p>
+<p>13,25 = 1101,01₂ = 1,10101₂ × 2³.</p>
+<p>Repare: em binário, o dígito antes da vírgula (normalizado) é <strong>sempre 1</strong>. Então não precisa ser guardado.</p>
+<h2>Passo 2: os 32 bits de um <code>float</code></h2>
+<table>
+<thead>
+<tr>
+<th>Sinal</th>
+<th>Expoente</th>
+<th>Fração</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 bit</td>
+<td>8 bits</td>
+<td>23 bits</td>
+</tr>
+</tbody></table>
+<p>valor = (−1)^sinal × 1,fração × 2^(expoente − 127)</p>
+<ul>
+<li><strong>Sinal</strong>: 0 positivo, 1 negativo.</li>
+<li><strong>Expoente</strong> com <strong>viés</strong> de 127: guarda-se expoente + 127, para não precisar de negativos.</li>
+<li><strong>Fração</strong>: os bits depois da vírgula (o &quot;1,&quot; fica implícito).</li>
+</ul>
+<p>O <code>double</code> tem 1 + 11 + 52 bits, viés 1023.</p>
+<h2>Passo 3: um exemplo completo</h2>
+<p>13,25 = 1,10101 × 2³.</p>
+<ul>
+<li>Sinal: 0.</li>
+<li>Expoente: 3 + 127 = 130 = 10000010.</li>
+<li>Fração: 10101 seguido de zeros até 23 bits.</li>
+</ul>
+<p>0 10000010 10101000000000000000000 = 0x41540000.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Como fica −0,75 em <code>float</code>? (Dica: 0,75 = 0,11₂.)</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>0,75 = 0,11₂ = 1,1₂ × 2⁻¹.</p>
+<ul>
+<li>Sinal: 1.</li>
+<li>Expoente: −1 + 127 = 126 = 01111110.</li>
+<li>Fração: 1 seguido de zeros.</li>
+</ul>
+<p>1 01111110 10000000000000000000000 = 0xBF400000.</p>
+</details></div><h2>Passo 4: por que 0,1 + 0,2 ≠ 0,3</h2>
+<p>0,1 em binário é <strong>periódico</strong>: 0,000110011001100…₂ (o &quot;0011&quot; se repete para sempre), como 1/3 = 0,333… em decimal. Com 23 (ou 52) bits, ele é <strong>cortado</strong>. 0,1, 0,2 e 0,3 são todos guardados com um pequeno erro, e os erros não se cancelam.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Então como comparar dois números de ponto flutuante em C?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Com uma tolerância: <code>fabs(a - b) &lt; 1e-9</code> (ou uma tolerância relativa ao tamanho dos números), e não com <code>==</code>.</p>
+</details></div><h2>Passo 5: os casos especiais</h2>
+<table>
+<thead>
+<tr>
+<th>Expoente</th>
+<th>Fração</th>
+<th>Significa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>tudo 0</td>
+<td>0</td>
+<td>±0</td>
+</tr>
+<tr>
+<td>tudo 0</td>
+<td>≠ 0</td>
+<td>número desnormalizado (muito perto de 0)</td>
+</tr>
+<tr>
+<td>tudo 1</td>
+<td>0</td>
+<td>±infinito (ex.: 1.0/0.0)</td>
+</tr>
+<tr>
+<td>tudo 1</td>
+<td>≠ 0</td>
+<td>NaN, &quot;não é um número&quot; (ex.: 0.0/0.0)</td>
+</tr>
+</tbody></table>
+<h2>Passo 6: somar em ponto flutuante</h2>
+<p>Para somar, o hardware: (1) alinha os expoentes, deslocando a fração do menor; (2) soma as frações; (3) normaliza de novo; (4) arredonda.</p>
+<p>No passo 1, bits do número menor podem &quot;cair para fora&quot;. Consequência: somar um número muito pequeno a um muito grande pode não mudar nada.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Num <code>float</code> (fração de 23 bits), quanto dá 16.777.216 + 1? (16.777.216 = 2²⁴.)</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>16.777.216. Com 2²⁴, o espaço entre <code>float</code> vizinhos já é 2: o 1 cai fora no alinhamento e o resultado arredonda de volta. É também por isso que a ordem de uma soma longa de <code>float</code> muda o resultado: somar primeiro os pequenos perde menos.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Usar <code>float</code> para dinheiro. R$ 0,10 não é representável exatamente. Sistemas financeiros guardam centavos em inteiros.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva os 32 bits de 13,25 em três caixas (sinal, expoente, fração), e embaixo de cada uma, com suas palavras, para que ela serve.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>valor = (−1)ˢ × 1,fração × 2^(expoente − viés). <code>float</code>: 1 + 8 + 23, viés 127.</li>
+<li>O &quot;1,&quot; é implícito.</li>
+<li>Muitos decimais (0,1) são periódicos em binário: há erro de arredondamento.</li>
+<li>Compare com tolerância, nunca com <code>==</code>.</li>
+<li>Expoente todo 1: infinito ou NaN.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="portas-logicas-e-circuitos.html">← Portas lógicas e circuitos, em uma página</a>
+<a class="cima" href="index.html">Arquitetura de Computadores</a>
+<a class="prox" href="mips-instrucoes.html">A linguagem do processador: instruções MIPS →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

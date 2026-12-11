@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Funções e escopo · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/funcoes-e-escopo">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Revisão de Programação 1</p>
+<h1>Funções e escopo</h1>
+<p class="material"><strong>No material:</strong> Slides de C de Prog 1, slides 9 a 12 (escopo) e 40 a 44 (funções)</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>O que este programa imprime?</p>
+<pre><code class="language-c">void dobra(int x) { x = x * 2; }
+
+int main(void) {
+    int n = 5;
+    dobra(n);
+    printf(&quot;%d\n&quot;, n);
+    return 0;
+}
+</code></pre>
+</aside><h2>Passo 1: uma função é uma receita com nome</h2>
+<pre><code class="language-c">int quadrado(int x)
+{
+    return x * x;
+}
+</code></pre>
+<ul>
+<li><code>int</code> antes do nome: o tipo do que a função <strong>devolve</strong>.</li>
+<li><code>(int x)</code>: o <strong>parâmetro</strong>, uma variável que nasce quando a função é chamada.</li>
+<li><code>return</code>: devolve o valor e <strong>sai</strong> da função na hora.</li>
+</ul>
+<p>Quem chama faz <code>int y = quadrado(4);</code> e <code>y</code> vale 16.</p>
+<p>Uma função que não devolve nada tem tipo <code>void</code>: <code>void imprime_linha(void) { printf(&quot;-----\n&quot;); }</code>.</p>
+<h2>Passo 2: C passa <strong>cópias</strong></h2>
+<p>Quando você chama <code>dobra(n)</code>, o C copia o <strong>valor</strong> de <code>n</code> (5) para dentro do parâmetro <code>x</code>. A função mexe na cópia. O <code>n</code> de fora não muda.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Então, o que imprime o programa do &quot;Antes de ler, tente&quot;?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>5</code>. A função dobrou a cópia <code>x</code> (que virou 10) e a cópia morreu quando a função terminou. Para mudar o <code>n</code> de verdade, há dois caminhos: devolver o valor (<code>n = dobra(n);</code> com <code>int dobra(int x) { return 2*x; }</code>) ou passar o endereço de <code>n</code> (página de ponteiros, slides 77 e 78).</p>
+</details></div><h2>Passo 3: declarar antes de usar</h2>
+<p>O compilador lê o arquivo de cima para baixo. Se <code>main</code> chama <code>eh_par</code> e <code>eh_par</code> só aparece <strong>depois</strong>, ele precisa ser avisado antes com um <strong>protótipo</strong>:</p>
+<pre><code class="language-c">int eh_par(int a);          /* protótipo: só a &quot;assinatura&quot; */
+
+int main(void) {
+    if (eh_par(4)) printf(&quot;par\n&quot;);
+    return 0;
+}
+
+int eh_par(int a) {         /* a definição de verdade */
+    return a % 2 == 0;
+}
+</code></pre>
+<p>O protótipo termina em <code>;</code> e não tem corpo. É exatamente o que vai dentro de um arquivo <code>.h</code>, como você verá em módulos.</p>
+<h2>Passo 4: escopo, ou &quot;onde a variável existe&quot;</h2>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Onde é declarada</th>
+<th>Vive até</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Global</td>
+<td>fora de qualquer função</td>
+<td>o fim do programa</td>
+</tr>
+<tr>
+<td>Local</td>
+<td>dentro de uma função</td>
+<td>a função terminar</td>
+</tr>
+<tr>
+<td>De bloco</td>
+<td>dentro de <code>{ }</code> (ex.: um <code>for</code>)</td>
+<td>o bloco fechar</td>
+</tr>
+</tbody></table>
+<pre><code class="language-c">int total = 0;               /* global: evite (slide 10) */
+
+void soma(int v) {
+    int dobro = 2 * v;       /* local: só existe aqui */
+    total = total + dobro;
+}
+</code></pre>
+<p>Por que evitar global? Qualquer função pode mudar a variável, e quando dá errado você não sabe quem foi.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>O que imprime?</p>
+<pre><code class="language-c">int x = 1;
+int main(void) {
+    int x = 2;
+    {
+        int x = 3;
+        printf(&quot;%d &quot;, x);
+    }
+    printf(&quot;%d\n&quot;, x);
+    return 0;
+}
+</code></pre>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>3 2</code>. Cada <code>x</code> de dentro <strong>esconde</strong> o de fora enquanto o bloco está aberto. O <code>x = 3</code> morre ao fechar a chave, e o <code>printf</code> de baixo vê o <code>x = 2</code> da <code>main</code>. O global <code>x = 1</code> não aparece em lugar nenhum, porque sempre há um <code>x</code> mais próximo.</p>
+</details></div><h2>Passo 5: o slide do fatorial</h2>
+<p>Os slides 43 e 44 mostram duas versões do fatorial. A segunda é melhor porque trata o caso de erro <strong>primeiro</strong> e sai, e depois o caminho normal fica sem <code>else</code> aninhado:</p>
+<pre><code class="language-c">int fatorial(int n)
+{
+    int i, resultado;
+    if (n &lt; 0)
+        return 0;        /* erro: não existe fatorial de negativo */
+    resultado = 1;
+    for (i = 1; i &lt;= n; i++)
+        resultado *= i;
+    return resultado;
+}
+</code></pre>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p><code>fatorial(13)</code> com <code>int</code> de 32 bits dá um número errado. Por quê?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>13! = 6.227.020.800, que é maior que o maior <code>int</code> de 32 bits (2.147.483.647). A conta <strong>transborda</strong> (<em>overflow</em>) e o resultado sai lixo. Com <code>long long</code>, cabe até 20!. Arquitetura de Computadores explica por que o limite é 2³¹ − 1.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Esquecer o <code>return</code> numa função que deveria devolver valor. Compila, mas quem chama recebe lixo. O <code>-Wall</code> avisa: &quot;control reaches end of non-void function&quot;.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Explique com suas palavras, sem código, por que <code>dobra(n)</code> não muda <code>n</code>. Use uma analogia sua (fotocópia de um documento, foto de alguém, o que preferir).</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Função = nome + parâmetros + tipo de retorno. <code>return</code> sai na hora.</li>
+<li>C passa cópias dos valores. Mudar o parâmetro não muda a variável de fora.</li>
+<li>Protótipo antes do uso; corpo pode vir depois.</li>
+<li>Variável vive no bloco onde nasceu. Global: evite.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="decisoes-e-lacos.html">← Decisões e laços</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="vetores-e-strings.html">Vetores e strings →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

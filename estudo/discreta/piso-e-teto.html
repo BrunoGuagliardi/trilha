@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Piso e teto · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/piso-e-teto">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte I. Indução</p>
+<h1>Piso e teto</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidades 5 e 6 (p. 13 a 19), Teoremas 8 a 15. Exercícios: apêndice A.4</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Uma turma de 37 alunos vai ser dividida em grupos de 5. Quantos grupos completos dá para formar? Quantos grupos são necessários para ninguém ficar de fora? Que operação você fez em cada caso?</p>
+</aside><h2>Passo 1: arredondar para baixo e para cima</h2>
+<ul>
+<li><strong>Piso</strong> ⌊x⌋: o maior inteiro que é ≤ x. &quot;Arredonda para baixo.&quot;</li>
+<li><strong>Teto</strong> ⌈x⌉: o menor inteiro que é ≥ x. &quot;Arredonda para cima.&quot;</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>x</th>
+<th>⌊x⌋</th>
+<th>⌈x⌉</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3,7</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>−2,3</td>
+<td><strong>−3</strong></td>
+<td><strong>−2</strong></td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>E a turma do &quot;Antes de ler, tente&quot;?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Grupos completos: ⌊37/5⌋ = ⌊7,4⌋ = 7. Grupos para caber todo mundo: ⌈37/5⌉ = 8.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Com negativos, &quot;arredondar para baixo&quot; é ir para <strong>mais negativo</strong>: ⌊−2,3⌋ = −3, não −2. Em C, a divisão inteira de negativos <strong>trunca</strong> (vai em direção a zero): <code>-7 / 2</code> dá <code>-3</code>, mas ⌊−7/2⌋ = −4.</p>
+</aside><h2>Passo 2: a desigualdade que resolve quase tudo (Teoremas 8 e 9)</h2>
+<p>⌊x⌋ é o <strong>único</strong> inteiro que satisfaz</p>
+<p>x − 1 &lt; ⌊x⌋ ≤ x</p>
+<p>e ⌈x⌉ é o único inteiro com</p>
+<p>x ≤ ⌈x⌉ &lt; x + 1.</p>
+<p>Por que isso é útil: para <strong>provar</strong> que ⌊algo⌋ = k, basta mostrar que k é inteiro e que algo − 1 &lt; k ≤ algo.</p>
+<h2>Passo 3: as regras de manipulação</h2>
+<table>
+<thead>
+<tr>
+<th>Regra</th>
+<th>Condição</th>
+<th>Nas notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>⌊x + z⌋ = ⌊x⌋ + z</td>
+<td>z inteiro</td>
+<td>Corolário 10</td>
+</tr>
+<tr>
+<td>⌊−x⌋ = −⌈x⌉</td>
+<td>qualquer x real</td>
+<td>Teorema 11</td>
+</tr>
+<tr>
+<td>⌊n/2⌋ + ⌈n/2⌉ = n</td>
+<td>n inteiro</td>
+<td>exercício</td>
+</tr>
+<tr>
+<td>⌈x⌉ = ⌊x⌋ + 1</td>
+<td>x <strong>não</strong> inteiro</td>
+<td>segue dos Teoremas 8 e 9</td>
+</tr>
+</tbody></table>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>⌊x + y⌋ <strong>não</strong> é sempre ⌊x⌋ + ⌊y⌋. Exemplo: x = y = 0,5. ⌊1⌋ = 1, mas ⌊0,5⌋ + ⌊0,5⌋ = 0. A regra só vale quando um dos dois é inteiro.</p>
+</aside><div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Verifique ⌊n/2⌋ + ⌈n/2⌉ = n para n = 7 e n = 8. Por que funciona?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>n = 7: 3 + 4 = 7. n = 8: 4 + 4 = 8. Se n é par, n/2 é inteiro e piso e teto valem n/2. Se n é ímpar, n/2 = (n−1)/2 + 0,5, e o piso fica (n−1)/2 e o teto (n+1)/2; somando, n. É a divisão de n itens em duas metades &quot;o mais iguais possível&quot;, como no <em>merge sort</em>.</p>
+</details></div><h2>Passo 4: piso dentro de piso (Teorema 15)</h2>
+<p>Se f é contínua, crescente e &quot;integralizada&quot; (f(x) inteiro só quando x é inteiro), então</p>
+<p>⌊f(⌊x⌋)⌋ = ⌊f(x)⌋.</p>
+<p>O caso que mais aparece: f(x) = x/m, com m inteiro positivo. Daí</p>
+<p>⌊⌊x⌋/m⌋ = ⌊x/m⌋.</p>
+<p>Em palavras: dividir por 2 e arredondar, duas vezes seguidas, dá o mesmo que dividir por 4 e arredondar uma vez.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Calcule ⌊⌊37/2⌋/2⌋ e ⌊37/4⌋. Dão o mesmo?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>⌊37/2⌋ = 18, ⌊18/2⌋ = 9. E ⌊37/4⌋ = ⌊9,25⌋ = 9. Dão o mesmo, como o Teorema 15 garante.</p>
+</details></div><h2>Passo 5: piso e logaritmo, ou quantos bits tem um número</h2>
+<p>Quantos dígitos binários tem n ≥ 1? Um número com k bits está entre 2ᵏ⁻¹ e 2ᵏ − 1. Tomando lg:</p>
+<p>k − 1 ≤ lg n &lt; k, ou seja, ⌊lg n⌋ = k − 1.</p>
+<p>Logo n tem <strong>⌊lg n⌋ + 1</strong> bits.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Quantos bits têm 1, 8, 100 e 1000?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><ul>
+<li>1: ⌊lg 1⌋ + 1 = 0 + 1 = 1 bit (1).</li>
+<li>8: ⌊lg 8⌋ + 1 = 3 + 1 = 4 bits (1000).</li>
+<li>100: 2⁶ = 64 ≤ 100 &lt; 128 = 2⁷, então ⌊lg 100⌋ = 6 e são 7 bits (1100100).</li>
+<li>1000: 2⁹ = 512 ≤ 1000 &lt; 1024, então são 10 bits.</li>
+</ul>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 5</div><p>Quantas vezes dá para dividir n por 2 (arredondando para baixo) até chegar em 1? Teste com n = 37.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>37 → 18 → 9 → 4 → 2 → 1: cinco divisões. E ⌊lg 37⌋ = 5 (32 ≤ 37 &lt; 64). Em geral, são ⌊lg n⌋ divisões: cada uma apaga o último bit, e o número tem ⌊lg n⌋ + 1 bits. É por isso que a busca binária faz cerca de lg n passos.</p>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe a reta dos números de −3 a 3, marque x = 1,4 e x = −1,4, e aponte com setas onde ficam o piso e o teto de cada um. Escreva embaixo, com suas palavras, a desigualdade x − 1 &lt; ⌊x⌋ ≤ x.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>⌊x⌋: maior inteiro ≤ x. ⌈x⌉: menor inteiro ≥ x. Cuidado com negativos.</li>
+<li>x − 1 &lt; ⌊x⌋ ≤ x e x ≤ ⌈x⌉ &lt; x + 1 definem os dois de modo único.</li>
+<li>⌊x + z⌋ = ⌊x⌋ + z só para z inteiro.</li>
+<li>⌊⌊x⌋/m⌋ = ⌊x/m⌋.</li>
+<li>n ≥ 1 tem ⌊lg n⌋ + 1 bits.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="aproximacao-assintotica.html">← Aproximação assintótica (≈)</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="inducao.html">Indução →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

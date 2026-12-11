@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tipos de variáveis e tabelas de frequência · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="estatistica/variaveis-e-frequencias">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Introdução à Estatística</a></nav>
+<main>
+<article>
+<p class="materia-tag">Introdução à Estatística · I. Estatística descritiva</p>
+<h1>Tipos de variáveis e tabelas de frequência</h1>
+<p class="material"><strong>No material:</strong> Ficha CE009, item I. Bussab e Morettin, Estatística Básica, cap. 1 e 2</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Numa pesquisa com a turma, você anota: curso, idade, número de irmãos, altura, e &quot;quanto gosta de C&quot; (nada, pouco, médio, muito). Separe essas cinco em dois grupos. Que critério você usou?</p>
+</aside><h2>Passo 1: qualitativa ou quantitativa</h2>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>O que é</th>
+<th>Subtipo</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Qualitativa</td>
+<td>uma categoria</td>
+<td><strong>nominal</strong>: sem ordem</td>
+<td>curso, cor dos olhos</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>ordinal</strong>: com ordem</td>
+<td>&quot;quanto gosta de C&quot;, escolaridade</td>
+</tr>
+<tr>
+<td>Quantitativa</td>
+<td>um número que mede ou conta</td>
+<td><strong>discreta</strong>: contagem</td>
+<td>número de irmãos</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>contínua</strong>: medida</td>
+<td>altura, tempo de execução</td>
+</tr>
+</tbody></table>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Classifique as cinco variáveis do &quot;Antes de ler, tente&quot;.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Curso: qualitativa nominal. Idade: quantitativa (discreta se medida em anos completos; contínua em tese). Número de irmãos: quantitativa discreta. Altura: quantitativa contínua. &quot;Quanto gosta de C&quot;: qualitativa ordinal.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Código numérico não faz a variável ser quantitativa. O CEP e a matrícula são números, mas tirar a média de matrículas não faz sentido: são nominais.</p>
+</aside><h2>Passo 2: a tabela de frequências</h2>
+<p>Notas de 20 alunos numa prova (0 a 10, inteiras):</p>
+<p>5, 7, 7, 8, 6, 7, 9, 5, 6, 7, 8, 10, 7, 6, 8, 7, 9, 6, 5, 7</p>
+<table>
+<thead>
+<tr>
+<th>Nota</th>
+<th>Frequência (nᵢ)</th>
+<th>Frequência relativa (fᵢ)</th>
+<th>Acumulada (Fᵢ)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5</td>
+<td>3</td>
+<td>0,15</td>
+<td>0,15</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4</td>
+<td>0,20</td>
+<td>0,35</td>
+</tr>
+<tr>
+<td>7</td>
+<td>7</td>
+<td>0,35</td>
+<td>0,70</td>
+</tr>
+<tr>
+<td>8</td>
+<td>3</td>
+<td>0,15</td>
+<td>0,85</td>
+</tr>
+<tr>
+<td>9</td>
+<td>2</td>
+<td>0,10</td>
+<td>0,95</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1</td>
+<td>0,05</td>
+<td>1,00</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>20</td>
+<td>1,00</td>
+<td></td>
+</tr>
+</tbody></table>
+<ul>
+<li>nᵢ: quantas vezes o valor aparece.</li>
+<li>fᵢ = nᵢ/n: a proporção.</li>
+<li>Fᵢ: a soma das fᵢ até ali (&quot;proporção de notas até este valor&quot;).</li>
+</ul>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Que proporção de alunos tirou 7 ou menos? E mais de 8?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>7 ou menos: F = 0,70 (70%). Mais de 8: notas 9 e 10, 0,10 + 0,05 = 0,15 (15%), ou 1 − 0,85.</p>
+</details></div><h2>Passo 3: variável contínua, em classes</h2>
+<p>Para altura ou tempo, quase não há valores repetidos. Agrupe em <strong>classes</strong> (intervalos), como 1,60 ⊢ 1,70 (inclui 1,60, exclui 1,70). Aí o gráfico é o <strong>histograma</strong>: barras encostadas, uma por classe.</p>
+<p>Regras práticas: entre 5 e 15 classes, todas da mesma largura, sem buracos nem sobreposição.</p>
+<h2>Passo 4: que gráfico usar</h2>
+<table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Gráfico</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Qualitativa</td>
+<td>barras (ou setores, se forem poucas categorias)</td>
+</tr>
+<tr>
+<td>Quantitativa discreta</td>
+<td>barras (uma por valor)</td>
+</tr>
+<tr>
+<td>Quantitativa contínua</td>
+<td>histograma; <em>boxplot</em> (próxima página)</td>
+</tr>
+<tr>
+<td>Duas quantitativas juntas</td>
+<td>dispersão (pontos x, y), assunto de correlação</td>
+</tr>
+</tbody></table>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Eixo vertical que não começa no zero, num gráfico de barras, faz diferenças pequenas parecerem enormes. É um dos truques mais comuns em gráficos de notícia.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escolha algo que você mede no seu dia (horas de sono, minutos no celular) durante uma semana e monte a tabela com nᵢ, fᵢ e Fᵢ. Classifique a variável.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Qualitativa (nominal, ordinal) ou quantitativa (discreta, contínua).</li>
+<li>nᵢ conta, fᵢ = nᵢ/n é proporção, Fᵢ acumula.</li>
+<li>Contínua: agrupe em classes e use histograma.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<span></span>
+<a class="cima" href="index.html">Introdução à Estatística</a>
+<a class="prox" href="medidas-de-posicao-e-dispersao.html">Média, mediana, variância e boxplot →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

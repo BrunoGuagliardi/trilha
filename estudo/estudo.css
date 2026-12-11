@@ -1,0 +1,53 @@
+/* Estudo livre: usa as cores de ../estilo.css */
+body.estudo { display: block; padding: 0 16px 40px; }
+.migalhas { font: 14px system-ui, sans-serif; color: var(--suave); padding: 14px 0 8px; }
+.migalhas a { text-decoration: none; }
+.migalhas .sep { opacity: .6; margin: 0 2px; }
+body.estudo main h1 { font-size: 27px; margin: 8px 0 10px; }
+body.estudo main h2 { font-size: 21px; margin: 30px 0 10px; }
+body.estudo main h3 { font-size: 18px; margin: 22px 0 8px; }
+body.estudo main li { margin: 4px 0; }
+body.estudo main ul { padding-left: 22px; }
+.codigo { font: 500 14px system-ui, sans-serif; color: var(--suave); vertical-align: middle; }
+.materia-tag { font: 600 12px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--acento); margin: 10px 0 0; }
+.material { font: 14px/1.45 system-ui, sans-serif; color: var(--suave); border-left: 3px solid var(--acento-2); padding: 4px 10px; }
+.aviso-mapa { font: 15px/1.45 system-ui, sans-serif; color: var(--suave); }
+.pequeno { font: 13px/1.45 system-ui, sans-serif; color: var(--suave); }
+.materias { display: grid; gap: 10px; margin: 18px 0; }
+.materia { display: block; text-decoration: none; color: var(--tinta); background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 14px 16px; }
+.materia strong { display: block; font-size: 19px; margin-bottom: 2px; }
+.materia span { font: 14px/1.4 system-ui, sans-serif; color: var(--suave); }
+ol.paginas { padding-left: 26px; }
+ol.paginas li { margin: 8px 0; }
+details.ementa { border: 1px solid var(--linha); border-radius: 12px; padding: 10px 14px; margin: 22px 0; background: var(--papel); }
+details.ementa summary { cursor: pointer; font: 600 15px system-ui, sans-serif; }
+.caixa, .pergunta { border-radius: 12px; padding: 12px 14px 4px; margin: 18px 0; }
+.caixa .rotulo, .pergunta .rotulo { margin-bottom: 6px; }
+.caixa.tente { border: 1px dashed var(--acento-2); }
+.caixa.tente .rotulo { color: var(--acento-2); }
+.caixa.cuidado { border-left: 4px solid var(--aviso); background: color-mix(in srgb, var(--aviso) 8%, transparent); }
+.caixa.cuidado .rotulo { color: var(--aviso); }
+.caixa.caderno { border-left: 4px solid var(--acento-2); background: var(--papel); }
+.caixa.caderno .rotulo { color: var(--acento-2); }
+.caixa.resumo { border: 1px solid var(--linha); background: var(--papel); }
+.pergunta { background: var(--papel); border: 1px solid var(--linha); }
+details.resposta { border-top: 1px dashed var(--linha); margin: 10px 0 8px; padding-top: 8px; }
+details.resposta summary { cursor: pointer; font: 600 14px system-ui, sans-serif; color: var(--acento-2); }
+details.resposta[open] summary { margin-bottom: 8px; }
+body.estudo table { margin: 8px 0 16px; font-size: 15px; display: block; max-width: 100%; overflow-x: auto; }
+body.estudo td, body.estudo th { text-align: center; }
+body.estudo pre { font-size: 14px; line-height: 1.4; background: var(--papel); border: 1px solid var(--linha); }
+body.estudo :not(pre) > code { background: var(--fundo); border: 1px solid var(--linha); border-radius: 5px; padding: 0 4px; font-size: 0.88em; }
+body.estudo blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--linha); color: var(--suave); }
+.notas { margin-top: 36px; border-top: 1px solid var(--linha); padding-top: 8px; }
+.notas h2 { font-size: 19px !important; }
+.dica-notas { font: 14px/1.45 system-ui, sans-serif; color: var(--suave); }
+.notas textarea { width: 100%; font: 16px/1.5 Georgia, serif; border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; background: var(--papel); color: var(--tinta); resize: vertical; }
+.salvo { font: 13px system-ui, sans-serif; color: var(--suave); min-height: 1em; }
+.vizinhos { display: flex; justify-content: space-between; gap: 10px; font: 14px/1.35 system-ui, sans-serif; margin: 24px 0; flex-wrap: wrap; }
+.vizinhos a { text-decoration: none; max-width: 45%; }
+.vizinhos .cima { color: var(--suave); }
+.vizinhos .prox { text-align: right; }
+.nota-salva { background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+.nota-salva h3 { font-size: 16px !important; margin: 0 0 6px !important; }
+.nota-salva p { white-space: pre-wrap; margin: 0; }

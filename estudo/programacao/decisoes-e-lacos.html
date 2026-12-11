@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Decisões e laços · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/decisoes-e-lacos">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Revisão de Programação 1</p>
+<h1>Decisões e laços</h1>
+<p class="material"><strong>No material:</strong> Slides de C de Prog 1, slides 21 a 39</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Quantas vezes este laço imprime &quot;oi&quot;?</p>
+<pre><code class="language-c">int i;
+for (i = 10; i &gt; 0; i = i - 3)
+    printf(&quot;oi\n&quot;);
+</code></pre>
+<p>Conte no papel, escrevendo o valor de <code>i</code> a cada volta.</p>
+</aside><h2>Passo 1: em C, verdadeiro é &quot;diferente de zero&quot;</h2>
+<p>C não tinha um tipo booleano no padrão antigo. A regra é:</p>
+<ul>
+<li><code>0</code> é falso;</li>
+<li><strong>qualquer outro número</strong> é verdadeiro.</li>
+</ul>
+<p>Por isso <code>while (1)</code> é um laço infinito, e <code>while (666)</code> também (o slide 22 brinca com isso). E uma comparação como <code>x &lt; 10</code> <strong>vale um número</strong>: <code>1</code> se é verdade, <code>0</code> se não é.</p>
+<pre><code class="language-c">int x = 5;
+printf(&quot;%d\n&quot;, x &lt; 10);   /* imprime 1 */
+printf(&quot;%d\n&quot;, x &gt; 10);   /* imprime 0 */
+</code></pre>
+<h2>Passo 2: <code>if</code>, <code>else</code> e o perigo do <code>=</code></h2>
+<pre><code class="language-c">if (nota &gt;= 7)
+    printf(&quot;aprovado\n&quot;);
+else if (nota &gt;= 4)
+    printf(&quot;exame\n&quot;);
+else
+    printf(&quot;reprovado\n&quot;);
+</code></pre>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p><code>if (x = 0)</code> <strong>atribui</strong> 0 a <code>x</code> e depois testa o valor 0, que é falso. Nunca entra no <code>if</code>, e ainda estraga <code>x</code>. O certo é <code>if (x == 0)</code>. O <code>-Wall</code> avisa: &quot;suggest parentheses around assignment used as truth value&quot;.</p>
+</aside><p>Sempre use chaves <code>{ }</code> quando o bloco tiver mais de uma linha. Sem chaves, só a <strong>primeira</strong> linha depois do <code>if</code> pertence a ele:</p>
+<pre><code class="language-c">if (x &gt; 0)
+    printf(&quot;positivo\n&quot;);
+    x = 0;            /* roda SEMPRE: a indentação engana */
+</code></pre>
+<h2>Passo 3: os três laços</h2>
+<table>
+<thead>
+<tr>
+<th>Laço</th>
+<th>Quando usar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>while (cond) { ... }</code></td>
+<td>não sei quantas voltas; testa <strong>antes</strong></td>
+</tr>
+<tr>
+<td><code>do { ... } while (cond);</code></td>
+<td>preciso rodar pelo menos uma vez; testa <strong>depois</strong></td>
+</tr>
+<tr>
+<td><code>for (início; cond; passo) { ... }</code></td>
+<td>sei quantas voltas (contar de 1 a n)</td>
+</tr>
+</tbody></table>
+<p>O <code>for</code> é só um <code>while</code> arrumado. Estes dois fazem a mesma coisa:</p>
+<pre><code class="language-c">for (i = 1; i &lt;= 5; i++)
+    printf(&quot;%d &quot;, i);
+
+i = 1;
+while (i &lt;= 5) {
+    printf(&quot;%d &quot;, i);
+    i++;
+}
+</code></pre>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Quantas vezes o laço do &quot;Antes de ler, tente&quot; imprime &quot;oi&quot;?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Quatro. Os valores de <code>i</code> que passam no teste <code>i &gt; 0</code> são 10, 7, 4 e 1. Depois <code>i</code> vira −2 e o laço para. Montar a tabela &quot;valor de i | passa no teste?&quot; é o jeito mais seguro de contar voltas.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>O ponto e vírgula escondido: <code>while (i &lt; 10);</code> com <code>;</code> logo depois do parêntese é um laço <strong>vazio</strong>. Ele repete &quot;nada&quot; para sempre (se <code>i &lt; 10</code>), e o bloco de baixo nunca roda dentro do laço. O slide 25 mostra exatamente isso em vermelho.</p>
+</aside><h2>Passo 4: <code>switch</code></h2>
+<p>Quando você compara a mesma variável com vários valores fixos:</p>
+<pre><code class="language-c">switch (dia) {
+    case 6:
+    case 7:
+        printf(&quot;fim de semana\n&quot;);
+        break;
+    default:
+        printf(&quot;dia útil\n&quot;);
+}
+</code></pre>
+<p>O <code>break</code> sai do <code>switch</code>. Sem ele, a execução <strong>continua</strong> no próximo <code>case</code> (isso se chama <em>fall-through</em>). No exemplo, os casos 6 e 7 caem de propósito no mesmo <code>printf</code>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>O que imprime, com <code>x = 2</code>?</p>
+<pre><code class="language-c">switch (x) {
+    case 1: printf(&quot;um &quot;);
+    case 2: printf(&quot;dois &quot;);
+    case 3: printf(&quot;tres &quot;);
+    default: printf(&quot;outro &quot;);
+}
+</code></pre>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>dois tres outro </code>. Entra no <code>case 2</code> e, sem <code>break</code>, segue executando tudo o que vem embaixo.</p>
+</details></div><h2>Passo 5: <code>break</code> e <code>continue</code></h2>
+<ul>
+<li><code>break</code> sai do laço inteiro.</li>
+<li><code>continue</code> pula para a próxima volta.</li>
+</ul>
+<pre><code class="language-c">for (i = 1; i &lt;= 10; i++) {
+    if (i % 2 == 0) continue;   /* pula os pares */
+    if (i &gt; 7) break;           /* para no primeiro ímpar maior que 7 */
+    printf(&quot;%d &quot;, i);
+}
+</code></pre>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>O que esse último trecho imprime?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p><code>1 3 5 7 </code>. Os pares são pulados pelo <code>continue</code>. Quando <code>i</code> vira 9 (ímpar e maior que 7), o <code>break</code> encerra o laço.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 4</div><p>Escreva no papel um laço que lê números até o usuário digitar 0 e no fim imprime a soma. Qual laço você escolheu e por quê?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Um jeito:</p>
+<pre><code class="language-c">int x, soma = 0;
+do {
+    scanf(&quot;%d&quot;, &amp;x);
+    soma += x;
+} while (x != 0);
+printf(&quot;%d\n&quot;, soma);
+</code></pre>
+<p>O <code>do while</code> combina porque você precisa ler pelo menos um número antes de saber se é 0. Somar o 0 não muda nada, então pode somar antes de testar. Com <code>while</code> também dá, lendo uma vez antes do laço.</p>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva a tabela dos três laços com um exemplo seu de cada, de situações do seu dia (não de números). Ex.: &quot;do while: provar a comida pelo menos uma vez e repetir enquanto estiver sem sal&quot;.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Zero é falso; qualquer outro valor é verdadeiro.</li>
+<li><code>=</code> atribui, <code>==</code> compara.</li>
+<li><code>for</code> quando sabe quantas voltas, <code>while</code> quando não sabe, <code>do while</code> quando precisa de pelo menos uma.</li>
+<li><code>switch</code> sem <code>break</code> cai no próximo <code>case</code>.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="do-codigo-ao-executavel.html">← Do código ao programa que roda</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="funcoes-e-escopo.html">Funções e escopo →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

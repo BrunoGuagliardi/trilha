@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ponteiros avançados e matrizes dinâmicas · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="programacao/ponteiros-avancados">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Programação</a></nav>
+<main>
+<article>
+<p class="materia-tag">Programação · Preparo para Programação 2</p>
+<h1>Ponteiros avançados e matrizes dinâmicas</h1>
+<p class="material"><strong>No material:</strong> Ficha de Prog 2 (CI1002), item &quot;aplicações avançadas de ponteiros&quot;. Slides 103 e 104 de Prog 1 (ponteiro para ponteiro)</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Como um programa recebe as palavras que você digita depois do nome dele, como em <code>./copia origem.txt destino.txt</code>?</p>
+</aside><h2>Passo 1: ponteiro para ponteiro</h2>
+<p>Se <code>int *p</code> guarda o endereço de um <code>int</code>, <code>int **pp</code> guarda o endereço de um <code>int *</code>.</p>
+<pre><code class="language-c">int a = 5;
+int *p = &amp;a;
+int **pp = &amp;p;
+**pp = 9;          /* vai até p, depois até a: a vira 9 */
+</code></pre>
+<p>Para que serve? Para uma função <strong>mudar um ponteiro</strong> de quem chamou, como no slide 103:</p>
+<pre><code class="language-c">void libera(int **v)
+{
+    free(*v);
+    *v = NULL;      /* agora muda o ponteiro de quem chamou */
+}
+/* chamada: libera(&amp;vetor); */
+</code></pre>
+<p>É a mesma lógica do <code>dobra(int *x)</code>: para mudar algo de fora, passe o endereço desse algo. Se o &quot;algo&quot; já é um ponteiro, o endereço dele é um ponteiro para ponteiro.</p>
+<h2>Passo 2: <code>argc</code> e <code>argv</code></h2>
+<pre><code class="language-c">int main(int argc, char *argv[])
+{
+    int i;
+    for (i = 0; i &lt; argc; i++)
+        printf(&quot;argv[%d] = %s\n&quot;, i, argv[i]);
+    return 0;
+}
+</code></pre>
+<p>Rodando <code>./copia origem.txt destino.txt</code>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>argc</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>argv[0]</code></td>
+<td><code>&quot;./copia&quot;</code></td>
+</tr>
+<tr>
+<td><code>argv[1]</code></td>
+<td><code>&quot;origem.txt&quot;</code></td>
+</tr>
+<tr>
+<td><code>argv[2]</code></td>
+<td><code>&quot;destino.txt&quot;</code></td>
+</tr>
+</tbody></table>
+<p><code>argv</code> é um vetor de strings, ou seja, um vetor de <code>char *</code>. Por isso também se escreve <code>char **argv</code>.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Seu programa precisa de exatamente dois nomes de arquivo. Que teste ele deve fazer logo no começo da <code>main</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><pre><code class="language-c">if (argc != 3) {
+    fprintf(stderr, &quot;uso: %s origem destino\n&quot;, argv[0]);
+    return 1;
+}
+</code></pre>
+<p><code>argc</code> conta também o nome do programa, por isso 3.</p>
+</details></div><h2>Passo 3: matriz dinâmica, jeito 1 (vetor de linhas)</h2>
+<p>Para uma matriz <code>L × C</code> de tamanho decidido na hora:</p>
+<pre><code class="language-c">int **m = malloc(L * sizeof(int *));     /* L ponteiros, um por linha */
+for (i = 0; i &lt; L; i++)
+    m[i] = malloc(C * sizeof(int));      /* cada linha com C inteiros */
+
+m[2][3] = 7;                             /* usa como matriz normal */
+
+for (i = 0; i &lt; L; i++)
+    free(m[i]);                          /* libera cada linha */
+free(m);                                 /* e depois o vetor de linhas */
+</code></pre>
+<p>(Num programa de verdade, confira cada <code>malloc</code> contra <code>NULL</code>.)</p>
+<h2>Passo 4: matriz dinâmica, jeito 2 (um bloco só)</h2>
+<pre><code class="language-c">int *m = malloc(L * C * sizeof(int));
+m[i * C + j] = 7;       /* elemento da linha i, coluna j */
+free(m);
+</code></pre>
+<p>Um <code>malloc</code>, um <code>free</code>, e a memória fica contínua (mais rápida por causa da cache, assunto de Arquitetura). O custo é calcular o índice <code>i * C + j</code> à mão.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Numa matriz 4 × 5 guardada num bloco só, em que posição do vetor fica o elemento da linha 2, coluna 3?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>2 × 5 + 3 = 13. Pense: antes da linha 2 há duas linhas inteiras (10 elementos), e na linha 2 há mais 3 antes da coluna 3.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>No jeito 1, por que é preciso liberar as linhas <strong>antes</strong> de liberar <code>m</code>?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Porque os endereços das linhas estão guardados dentro de <code>m</code>. Se você libera <code>m</code> primeiro, não pode mais ler <code>m[i]</code> (seria uso depois do <code>free</code>), e as linhas vazam.</p>
+</details></div><aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p><code>sizeof(int *)</code> e <code>sizeof(int)</code> são diferentes (em máquinas de 64 bits, em geral 8 e 4). No primeiro <code>malloc</code> do jeito 1, o vetor guarda <strong>ponteiros</strong>, então é <code>sizeof(int *)</code>. Um truque que evita esse erro: <code>m = malloc(L * sizeof *m);</code>, que usa o tipo do próprio <code>m</code>.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Desenhe as duas formas de matriz 3 × 4: a de vetor de linhas (um vetor de setas, cada seta para uma linha) e a de bloco único (12 caixinhas seguidas, com as linhas marcadas). Escreva embaixo uma vantagem de cada.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li><code>int **pp</code> aponta para um <code>int *</code>. Serve para uma função mudar um ponteiro de fora.</li>
+<li><code>argc</code> conta os argumentos (incluindo o nome do programa); <code>argv</code> é um vetor de strings.</li>
+<li>Matriz dinâmica: vetor de linhas (<code>m[i][j]</code>) ou bloco único (<code>m[i*C + j]</code>).</li>
+<li>Libere de dentro para fora.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="preprocessador-e-c-avancado.html">← Pré-processador e detalhes de C</a>
+<a class="cima" href="index.html">Programação</a>
+<a class="prox" href="teste-e-depuracao.html">Teste e depuração →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

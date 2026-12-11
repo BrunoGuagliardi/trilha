@@ -29,3 +29,12 @@ Isso cria `niveis/<id>.bin`. O arquivo de espera que a mesma chave abria é subs
 | Gancho com uma pergunta antes da resposta | Gruber, Gelman e Ranganath (2014), *Neuron*: curiosidade melhora a memória do que vem junto | Experimento (amostra pequena) |
 
 Contra: nenhuma dessas pesquisas testou este formato exato, com um aluno só e níveis semanais. A validação é prática: usar por uma semana e ver se dá vontade de abrir o próximo nível.
+
+## Estudo livre
+
+Além da trilha com enigmas, `estudo/` tem todas as matérias abertas, uma página por assunto, para consultar quando quiser: Programação (revisão de Prog 1 e preparo para Prog 2), Matemática Discreta, Introdução à Estatística e Arquitetura de Computadores. Cada página explica do zero, com exemplos, perguntas de autoteste com a resposta escondida e uma caixa "Com as minhas palavras" que fica salva no navegador (`estudo/notas.html` junta tudo e baixa em .txt).
+
+- O texto de cada página está em `estudo/fonte/<matéria>/NN-nome.md` (Markdown com blocos `::: pergunta`, `::: resposta`, `::: tente`, `::: cuidado`, `::: caderno`, `::: resumo`).
+- Para gerar o HTML depois de mudar uma fonte: `npm install` (uma vez) e `npm run estudo`.
+- As páginas não usam questões de provas nem de listas avaliadas. Os autotestes foram escritos para o site.
+- Ementas seguidas: fichas do DInf/UFPR de [CI1001](https://www.inf.ufpr.br/bcc/periodos/2021-2/ci1001.pdf), [CI1002](https://www.inf.ufpr.br/bcc/periodos/2021-1/CI1002.pdf), [CI1237](https://www.inf.ufpr.br/bcc/periodos/2021-2/ci1237.pdf), [CE009](https://www.inf.ufpr.br/bcc/periodos/2021-1/CE009.pdf) e [CI1212](https://www.inf.ufpr.br/bcc/periodos/2021-2/ci1212.pdf).

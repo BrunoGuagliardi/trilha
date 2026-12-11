@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Testes de hipóteses · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="estatistica/testes-de-hipoteses">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Introdução à Estatística</a></nav>
+<main>
+<article>
+<p class="materia-tag">Introdução à Estatística · V. Testes de hipóteses</p>
+<h1>Testes de hipóteses</h1>
+<p class="material"><strong>No material:</strong> Ficha CE009, item V (testes para média, proporção e variância). Bussab e Morettin, cap. 12</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>Um amigo diz que a moeda dele é honesta. Você joga 100 vezes e sai 60 caras. Você acredita nele? E se tivessem saído 52? Onde você poria o limite entre &quot;azar&quot; e &quot;moeda viciada&quot;?</p>
+</aside><h2>Passo 1: a lógica é a de um julgamento</h2>
+<ol>
+<li><strong>Hipótese nula H₀</strong>: a posição &quot;inocente até prova em contrário&quot; (a moeda é honesta: p = 0,5).</li>
+<li><strong>Hipótese alternativa H₁</strong>: o que você quer mostrar (p ≠ 0,5).</li>
+<li>Suponha H₀ verdadeira e pergunte: <strong>quão estranho</strong> seria ver um resultado como o meu, ou mais extremo?</li>
+<li>Se for muito estranho, rejeite H₀. Se não, <strong>não rejeite</strong> (o que é diferente de provar H₀).</li>
+</ol>
+<p>Essa &quot;estranheza&quot; é o <strong>valor-p</strong>: a probabilidade, supondo H₀, de um resultado pelo menos tão extremo quanto o observado.</p>
+<h2>Passo 2: a moeda</h2>
+<p>Sob H₀, p̂ é aproximadamente normal com média 0,5 e erro padrão √(0,5·0,5/100) = 0,05.</p>
+<p>60 caras: z = (0,60 − 0,50)/0,05 = 2.</p>
+<p>Como H₁ é &quot;p ≠ 0,5&quot; (bilateral), conta-se a estranheza dos dois lados: valor-p = P(|Z| ≥ 2) ≈ 0,0455.</p>
+<p>Com nível de significância α = 5%: valor-p &lt; 0,05, <strong>rejeita-se</strong> H₀. Com α = 1%, não se rejeita.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 1</div><p>E com 52 caras?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>z = (0,52 − 0,50)/0,05 = 0,4. Valor-p = P(|Z| ≥ 0,4) ≈ 0,69. Nada estranho: não há evidência contra a moeda ser honesta.</p>
+</details></div><h2>Passo 3: teste para a média</h2>
+<p>Um fabricante diz que a bateria dura 10 horas. Você testa 36 baterias: média 9,6 h, desvio padrão 1,2 h. A bateria dura menos que o anunciado?</p>
+<ul>
+<li>H₀: μ = 10. H₁: μ &lt; 10 (<strong>unilateral</strong>: só interessa se dura menos).</li>
+<li>Erro padrão: 1,2/√36 = 0,2.</li>
+<li>z = (9,6 − 10)/0,2 = −2.</li>
+<li>Valor-p = P(Z ≤ −2) ≈ 0,023.</li>
+</ul>
+<p>A 5%, rejeita-se H₀: há evidência de que a bateria dura menos que 10 h.</p>
+<p>(Com amostras pequenas e σ desconhecido, use t de Student em vez de z, como nos intervalos.)</p>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Se o teste fosse bilateral (H₁: μ ≠ 10), qual seria o valor-p? A conclusão a 5% mudaria?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>O dobro: ≈ 0,046. Ainda abaixo de 0,05, então também se rejeitaria, mas por pouco. Decida se o teste é uni ou bilateral <strong>antes</strong> de olhar os dados.</p>
+</details></div><h2>Passo 4: os dois erros</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>H₀ é verdadeira</th>
+<th>H₀ é falsa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rejeito H₀</td>
+<td><strong>erro tipo I</strong> (probabilidade α)</td>
+<td>acerto</td>
+</tr>
+<tr>
+<td>Não rejeito H₀</td>
+<td>acerto</td>
+<td><strong>erro tipo II</strong> (probabilidade β)</td>
+</tr>
+</tbody></table>
+<p>O <strong>poder</strong> do teste é 1 − β: a chance de detectar um efeito que existe. Amostras maiores aumentam o poder.</p>
+<div class="pergunta"><div class="rotulo">Autoteste 3</div><p>No julgamento, o que é o erro tipo I? E o tipo II?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Tipo I: condenar um inocente (rejeitar H₀ verdadeira). Tipo II: absolver um culpado (não rejeitar H₀ falsa). Diminuir um, sem aumentar a amostra, em geral aumenta o outro.</p>
+</details></div><h2>Passo 5: e para a variância?</h2>
+<p>Para testar se a variância é um certo valor σ₀² (por exemplo, se um processo ficou mais irregular), usa-se a estatística (n − 1)s²/σ₀², que sob H₀ segue a distribuição <strong>qui-quadrado</strong> com n − 1 graus de liberdade, supondo dados normais. A lógica (H₀, estatística, valor-p) é a mesma.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>&quot;Não rejeitar H₀&quot; não prova H₀. Com 52 caras, a moeda <strong>pode</strong> ser levemente viciada; o teste só diz que esses dados não bastam para mostrar isso. E valor-p não é &quot;a probabilidade de H₀ ser verdadeira&quot;.</p>
+</aside><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Escreva o roteiro de um teste (H₀, H₁, estatística, valor-p, decisão) com suas palavras e um exemplo seu, de qualquer área.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>H₀ é a posição padrão; o valor-p mede quão estranhos os dados seriam sob H₀.</li>
+<li>Valor-p &lt; α: rejeita H₀. Senão, não rejeita (não é provar H₀).</li>
+<li>z = (estimativa − valor de H₀)/erro padrão.</li>
+<li>Tipo I: rejeitar H₀ verdadeira (α). Tipo II: manter H₀ falsa (β). Poder = 1 − β.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="estimacao-e-intervalos.html">← Estimação e intervalos de confiança</a>
+<a class="cima" href="index.html">Introdução à Estatística</a>
+<a class="prox" href="anova.html">Análise de variância (ANOVA) a um critério →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>

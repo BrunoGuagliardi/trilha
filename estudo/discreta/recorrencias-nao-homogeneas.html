@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recorrências lineares não homogêneas · Estudo livre</title>
+<link rel="stylesheet" href="../../estilo.css">
+<link rel="stylesheet" href="../estudo.css">
+</head>
+<body class="estudo" data-notas="discreta/recorrencias-nao-homogeneas">
+<nav class="migalhas"><a href="../index.html">Estudo livre</a> <span class="sep">›</span> <a href="index.html">Matemática Discreta</a></nav>
+<main>
+<article>
+<p class="materia-tag">Matemática Discreta · Parte II. Recorrências</p>
+<h1>Recorrências lineares não homogêneas</h1>
+<p class="material"><strong>No material:</strong> Notas do Renato Carmo, unidade 22 (p. 89 a 100), Teorema 37. Exercícios: apêndice A.6.3</p>
+<aside class="caixa tente"><div class="rotulo">Antes de ler, tente</div><p>f(0) = 0 e f(n) = 2f(n−1) + 1. Isso é &quot;linear homogênea&quot;? O que atrapalha? (Você já resolveu essa por iteração: é a de Hanói.)</p>
+</aside><h2>Passo 1: o termo que sobra</h2>
+<p>Uma recorrência <strong>não homogênea</strong> tem um termo extra g(n) que não depende de f:</p>
+<p>f(n) = a₁f(n−1) + … + aₖf(n−k) + g(n).</p>
+<p>Em Hanói, g(n) = 1. O método da página anterior não funciona direto, porque rⁿ não satisfaz rⁿ = 2rⁿ⁻¹ + 1.</p>
+<h2>Passo 2: a ideia do Teorema 37, &quot;matar&quot; o g(n)</h2>
+<p>Se o próprio g(n) satisfaz uma recorrência linear homogênea com polinômio G, então f satisfaz uma homogênea com polinômio</p>
+<p>G × (polinômio da parte homogênea de f).</p>
+<p>Depois disso é só a receita da página anterior.</p>
+<p>Tabela de polinômios para os g(n) mais comuns:</p>
+<table>
+<thead>
+<tr>
+<th>g(n)</th>
+<th>g satisfaz</th>
+<th>G</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>constante c</td>
+<td>g(n) = g(n−1)</td>
+<td>X − 1</td>
+</tr>
+<tr>
+<td>c·rⁿ</td>
+<td>g(n) = r·g(n−1)</td>
+<td>X − r</td>
+</tr>
+<tr>
+<td>polinômio de grau d em n</td>
+<td>(é mais longa)</td>
+<td>(X − 1)ᵈ⁺¹</td>
+</tr>
+<tr>
+<td>polinômio de grau d vezes rⁿ</td>
+<td></td>
+<td>(X − r)ᵈ⁺¹</td>
+</tr>
+</tbody></table>
+<h2>Passo 3: Hanói pelo método</h2>
+<p>f(n) = 2f(n−1) + 1.</p>
+<ul>
+<li>Parte homogênea: f(n) = 2f(n−1), polinômio X − 2.</li>
+<li>g(n) = 1, constante: G = X − 1.</li>
+<li>f satisfaz uma homogênea com polinômio (X − 1)(X − 2).</li>
+<li>Raízes 1 e 2: f(n) = c₁·1ⁿ + c₂·2ⁿ = c₁ + c₂2ⁿ.</li>
+</ul>
+<p>Condições: precisamos de <strong>duas</strong> (o polinômio tem grau 2). Temos f(0) = 0 e calculamos f(1) = 2·0 + 1 = 1.</p>
+<ul>
+<li>n = 0: c₁ + c₂ = 0</li>
+<li>n = 1: c₁ + 2c₂ = 1</li>
+</ul>
+<p>c₂ = 1, c₁ = −1. f(n) = 2ⁿ − 1. O mesmo da iteração.</p>
+<aside class="caixa cuidado"><div class="rotulo">Erro comum</div><p>Esquecer de calcular a condição inicial extra. O polinômio aumentou de grau, então você precisa de mais condições do que a recorrência original deu. Calcule-as <strong>pela recorrência original</strong>.</p>
+</aside><div class="pergunta"><div class="rotulo">Autoteste 1</div><p>Resolva f(0) = 1, f(n) = 3f(n−1) + 2ⁿ.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><ul>
+<li>Homogênea: X − 3. g(n) = 2ⁿ: G = X − 2. Polinômio: (X − 2)(X − 3).</li>
+<li>f(n) = c₁2ⁿ + c₂3ⁿ.</li>
+<li>f(0) = 1; f(1) = 3·1 + 2 = 5.</li>
+<li>n = 0: c₁ + c₂ = 1. n = 1: 2c₁ + 3c₂ = 5. Então c₂ = 3, c₁ = −2.</li>
+<li>f(n) = 3ⁿ⁺¹ − 2ⁿ⁺¹.</li>
+</ul>
+<p>Conferindo n = 2: recorrência 3·5 + 4 = 19; fórmula 27 − 8 = 19.</p>
+</details></div><h2>Passo 4: quando a raiz se repete</h2>
+<p>f(0) = 0, f(n) = 2f(n−1) + 2ⁿ.</p>
+<ul>
+<li>Homogênea: X − 2. g(n) = 2ⁿ: G = X − 2. Polinômio: (X − 2)².</li>
+<li>Raiz 2 dupla: f(n) = c₁2ⁿ + c₂n2ⁿ.</li>
+<li>f(0) = 0; f(1) = 0 + 2 = 2.</li>
+<li>n = 0: c₁ = 0. n = 1: 2c₂ = 2, c₂ = 1.</li>
+<li>f(n) = n2ⁿ.</li>
+</ul>
+<div class="pergunta"><div class="rotulo">Autoteste 2</div><p>Confira f(n) = n2ⁿ com n = 2 e n = 3, pela recorrência.</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>f(2) = 2·2 + 4 = 8 = 2·2². f(3) = 2·8 + 8 = 24 = 3·2³. Confere.</p>
+</details></div><div class="pergunta"><div class="rotulo">Autoteste 3</div><p>Que polinômio característico tem f(n) = f(n−1) + n?</p>
+<details class="resposta"><summary>Ver resposta (tente antes, de preferência no papel)</summary><p>Homogênea: X − 1. g(n) = n é polinômio de grau 1: G = (X − 1)². Total: (X − 1)³. Raiz 1 tripla: f(n) = c₁ + c₂n + c₃n². Faz sentido: a resposta n(n+1)/2 é um polinômio de grau 2.</p>
+</details></div><aside class="caixa caderno"><div class="rotulo">Para o caderno</div><p>Copie a tabela do Passo 2 com seus próprios exemplos de g(n) em cada linha.</p>
+</aside><aside class="caixa resumo"><div class="rotulo">Resumo</div><ul>
+<li>Não homogênea = homogênea + g(n).</li>
+<li>Ache G (o polinômio que g satisfaz) e multiplique pelo polinômio da parte homogênea.</li>
+<li>Constante: X − 1. rⁿ: X − r. Polinômio de grau d: (X − 1)ᵈ⁺¹.</li>
+<li>Calcule as condições iniciais extras pela recorrência original.</li>
+</ul>
+</aside>
+</article>
+<section class="notas">
+<h2>Com as minhas palavras</h2>
+<p class="dica-notas">Escreva aqui (ou no caderno) o que você entendeu, sem copiar do texto. Fica salvo só neste aparelho; a página <a href="../notas.html">Minhas anotações</a> junta tudo e deixa baixar.</p>
+<textarea rows="7" placeholder="O que é, para que serve, um exemplo meu, onde eu errei…"></textarea>
+<p class="salvo" aria-live="polite"></p>
+</section>
+<nav class="vizinhos">
+<a class="ant" href="recorrencias-lineares-homogeneas.html">← Recorrências lineares homogêneas</a>
+<a class="cima" href="index.html">Matemática Discreta</a>
+<a class="prox" href="somatorios-e-aplicacoes.html">Somatórios por recorrência e aplicações →</a>
+</nav>
+</main>
+<script src="../estudo.js"></script>
+</body>
+</html>
